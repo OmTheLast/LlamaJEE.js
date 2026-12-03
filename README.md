@@ -6,7 +6,7 @@
 
 Desktop WebGPU · no account or inference API · 4B download: about 3.1 GB, plus runtime memory · phone support untested.
 
-Built by Om Patnaik · September–November 2026.
+Built by Om Patnaik · September–December 2026.
 
 ## Try it
 
@@ -23,15 +23,15 @@ You should be able to check how a solver reached its answer. This project tests 
 
 ## Latest result
 
-**Training has not shown an improvement on our fresh browser test.**
+**On 120 reserved question images, step 30 returned more correct answers; overall working quality stayed flat.**
 
-![Out of 24 questions: base 12 correct, step 30 10; with sufficient working, 9 and 8](charts/fresh_browser_summary.png)
+![Out of 120 questions: base 66 correct, step 30 77; with sufficient working, 59 and 68](charts/confirmation120.png)
 
-22 November 2026 · **24 shared text questions**, balanced across subjects and Main/Advanced, with the same browser and answering code. This small test does not establish general JEE accuracy.
+3 December 2026 · Same native MLX runtime and answering code, balanced across subjects and Main/Advanced. **These are not browser scores.** Procedure points were 188/240 for base and 187/240 for step 30 under automated review.
 
-**Base** is pretrained Qwen3.5-4B without our adjustments. **Step 30** adds our learned adjustments after 30 training updates. Both use the same compressed browser model.
+**Base** is pretrained Qwen3.5-4B without our adjustments. **Step 30** adds our learned adjustments after 30 training updates. The earlier [fresh browser test](research/FRESH_BROWSER_COMPARISON_2026_11_22.md) remains **12/24 versus 10/24**; it used different questions and conditions.
 
-[Full comparison](research/FRESH_BROWSER_COMPARISON_2026_11_22.md) · [Raw aggregate data](research/FRESH_BROWSER_COMPARISON_2026_11_22.json). Rebuild the chart with `python charts/make_fresh_browser_summary.py` (Matplotlib required).
+[Full comparison](research/CONFIRMATION120_NATIVE_2026_12_03.md) · [Aggregate data](research/CONFIRMATION120_NATIVE_2026_12_03.json). Rebuild with `python charts/make_confirmation120.py` (Matplotlib required).
 
 ## Explore the work
 
