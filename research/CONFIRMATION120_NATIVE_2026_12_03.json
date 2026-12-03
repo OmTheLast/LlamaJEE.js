@@ -1,0 +1,313 @@
+{
+  "schema": 1,
+  "status": "completed_with_automated_scientific_review",
+  "run_date": "2026-12-02",
+  "review_date": "2026-12-03",
+  "title": "Native 4B: reserved 120-question comparison",
+  "dataset": {
+    "questions": 120,
+    "per_subject_exam_cell": 20,
+    "source_papers": 6,
+    "input": "question images",
+    "formats": {
+      "single_select": 60,
+      "multi_select": 36,
+      "numeric": 24
+    },
+    "freshness": "No known project training or earlier evaluation question/family overlap. Papers overlap earlier development; upstream pretraining exposure unknown."
+  },
+  "model": {
+    "base": "mlx-community/Qwen3.5-4B-4bit",
+    "base_revision": "0e7ffd5c629ef7719d4cbc04069232580bfa9d9c",
+    "candidate": "original mixed step30",
+    "adapter_sha256": "242e26eb3d61d28983be4cd86fa136cc479fcf86a41e633b2875521523f171cb"
+  },
+  "settings": {
+    "runtime": "native MLX",
+    "software": {
+      "mlx": "0.32.2",
+      "mlx-metal": "0.32.2",
+      "mlx-vlm": "0.7.1",
+      "transformers": "5.17.0",
+      "Pillow": "12.3.0",
+      "numpy": "2.5.3",
+      "python": "3.13.11"
+    },
+    "harness": "H0; one typed final-answer call only after direct token cap",
+    "direct_tokens": 4096,
+    "recovery_tokens": 96,
+    "direct_seconds": 300,
+    "recovery_seconds": 90,
+    "seed": 0,
+    "temperature": 0,
+    "thinking": false
+  },
+  "results": {
+    "base": {
+      "questions": 120,
+      "correct": 66,
+      "direct_correct": 59,
+      "correct_with_sufficient_working": 59,
+      "procedure_points": 188,
+      "procedure_maximum": 240,
+      "sufficient_working_regardless_format": 72,
+      "loops": 57,
+      "token_caps": 42,
+      "invalid_final_format": 29,
+      "runtime_failures": 0,
+      "semantic_final_counts": {
+        "scientifically_correct": 81,
+        "scientifically_incorrect": 39
+      }
+    },
+    "step30": {
+      "questions": 120,
+      "correct": 77,
+      "direct_correct": 68,
+      "correct_with_sufficient_working": 68,
+      "procedure_points": 187,
+      "procedure_maximum": 240,
+      "sufficient_working_regardless_format": 72,
+      "loops": 46,
+      "token_caps": 34,
+      "invalid_final_format": 22,
+      "runtime_failures": 0,
+      "semantic_final_counts": {
+        "scientifically_correct": 83,
+        "scientifically_incorrect": 37
+      }
+    }
+  },
+  "paired": {
+    "denominator": 120,
+    "paired_finalized": 120,
+    "pairs_pending": 0,
+    "both_correct": 61,
+    "gain": 16,
+    "loss": 5,
+    "neither_correct": 38,
+    "net_gain_observed": 11,
+    "net_gain_final": 11,
+    "accuracy_difference": {
+      "mean_difference": 0.09166666666666666,
+      "ci95_low": 0.016666666666666666,
+      "ci95_high": 0.16666666666666666,
+      "method": "paired question bootstrap, percentile interval with linear interpolation",
+      "replicates": 20000,
+      "seed": 20261202,
+      "pairs": 120
+    },
+    "exact_paired_binomial": {
+      "gains": 16,
+      "losses": 5,
+      "discordant_pairs": 21,
+      "two_sided_p": 0.02660369873046875,
+      "method": "exact paired binomial (exact McNemar), null discordant gain probability 0.5"
+    },
+    "scientifically_reviewed_pairs": 120,
+    "procedure_points_net_gain_observed": -1,
+    "procedure_points_net_gain_final": -1,
+    "supported_correct_net_gain_observed": 9,
+    "supported_correct_net_gain_final": 9,
+    "procedure_mean_difference": {
+      "mean_difference": -0.008333333333333333,
+      "ci95_low": -0.08333333333333333,
+      "ci95_high": 0.06666666666666667,
+      "method": "paired question bootstrap, percentile interval with linear interpolation",
+      "replicates": 20000,
+      "seed": 20261202,
+      "pairs": 120
+    },
+    "supported_accuracy_difference": {
+      "mean_difference": 0.075,
+      "ci95_low": 0.0,
+      "ci95_high": 0.15,
+      "method": "paired question bootstrap, percentile interval with linear interpolation",
+      "replicates": 20000,
+      "seed": 20261202,
+      "pairs": 120
+    },
+    "inference_rule": "Intervals and the paired-binomial statistic remain withheld until all 120 relevant pairs are complete; no sequential significance claims."
+  },
+  "cells": {
+    "chemistry_main": {
+      "base": {
+        "questions": 20,
+        "correct": 11,
+        "supported_correct": 9,
+        "procedure_points": 29
+      },
+      "step30": {
+        "questions": 20,
+        "correct": 12,
+        "supported_correct": 11,
+        "procedure_points": 30
+      }
+    },
+    "chemistry_advanced": {
+      "base": {
+        "questions": 20,
+        "correct": 11,
+        "supported_correct": 9,
+        "procedure_points": 32
+      },
+      "step30": {
+        "questions": 20,
+        "correct": 13,
+        "supported_correct": 11,
+        "procedure_points": 31
+      }
+    },
+    "mathematics_main": {
+      "base": {
+        "questions": 20,
+        "correct": 11,
+        "supported_correct": 11,
+        "procedure_points": 31
+      },
+      "step30": {
+        "questions": 20,
+        "correct": 14,
+        "supported_correct": 10,
+        "procedure_points": 29
+      }
+    },
+    "mathematics_advanced": {
+      "base": {
+        "questions": 20,
+        "correct": 13,
+        "supported_correct": 13,
+        "procedure_points": 37
+      },
+      "step30": {
+        "questions": 20,
+        "correct": 14,
+        "supported_correct": 13,
+        "procedure_points": 35
+      }
+    },
+    "physics_main": {
+      "base": {
+        "questions": 20,
+        "correct": 14,
+        "supported_correct": 12,
+        "procedure_points": 32
+      },
+      "step30": {
+        "questions": 20,
+        "correct": 18,
+        "supported_correct": 17,
+        "procedure_points": 36
+      }
+    },
+    "physics_advanced": {
+      "base": {
+        "questions": 20,
+        "correct": 6,
+        "supported_correct": 5,
+        "procedure_points": 27
+      },
+      "step30": {
+        "questions": 20,
+        "correct": 6,
+        "supported_correct": 6,
+        "procedure_points": 26
+      }
+    }
+  },
+  "formats": {
+    "multi_select": {
+      "base": {
+        "questions": 36,
+        "correct": 16,
+        "invalid_format": 16
+      },
+      "step30": {
+        "questions": 36,
+        "correct": 16,
+        "invalid_format": 15
+      }
+    },
+    "numeric": {
+      "base": {
+        "questions": 24,
+        "correct": 13,
+        "invalid_format": 3
+      },
+      "step30": {
+        "questions": 24,
+        "correct": 17,
+        "invalid_format": 2
+      }
+    },
+    "single_select": {
+      "base": {
+        "questions": 60,
+        "correct": 37,
+        "invalid_format": 10
+      },
+      "step30": {
+        "questions": 60,
+        "correct": 44,
+        "invalid_format": 5
+      }
+    }
+  },
+  "answer_transitions": [
+    {
+      "direction": "gain",
+      "base_status": "incorrect",
+      "step30_status": "correct",
+      "count": 5
+    },
+    {
+      "direction": "gain",
+      "base_status": "invalid",
+      "step30_status": "correct",
+      "count": 11
+    },
+    {
+      "direction": "loss",
+      "base_status": "correct",
+      "step30_status": "incorrect",
+      "count": 2
+    },
+    {
+      "direction": "loss",
+      "base_status": "correct",
+      "step30_status": "invalid",
+      "count": 3
+    }
+  ],
+  "source_sensitivity": {
+    "flagged_wording_or_interpretation_items": 2,
+    "primary_all120_unchanged": true,
+    "excluding_flagged_items": {
+      "base": {
+        "questions": 118,
+        "correct": 66
+      },
+      "step30": {
+        "questions": 118,
+        "correct": 76
+      }
+    },
+    "scope": "Exploratory symmetric sensitivity; flags are not declarations that official keys are wrong."
+  },
+  "execution": {
+    "conditions": 240,
+    "generation_calls": 316,
+    "runtime_failures": 0,
+    "unchanged_input_model_code_hashes": true,
+    "new_training": false
+  },
+  "limits": [
+    "Native image results are not browser text accuracy.",
+    "Strict answer correctness includes the declared output-format contract; no partial JEE marks.",
+    "Procedure scores concern sufficient decisive working, not a claim that every sentence is correct.",
+    "Scientific review is automated, with condition labels hidden where practical; no external human expert certification.",
+    "Semantic answer interpretation ignores some format defects and is a secondary descriptive review metric, not a replacement primary score.",
+    "Question-level uncertainty does not account for shared papers or topic clustering.",
+    "Earlier eligibility, preservation, completion and browser-parity requirements are not automatically satisfied by this test."
+  ]
+}
