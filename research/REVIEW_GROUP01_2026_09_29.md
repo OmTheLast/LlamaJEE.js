@@ -1,6 +1,6 @@
-# Four-batch data review milestone
+# Dataset review · batches 02–05
 
-29 September 2026. Review and triage completed for four sequential batches of the 300-family curriculum candidate. Each batch was independently checked and checkpointed before the next. Work stopped at the agreed four-batch boundary.
+29 September 2026. The review covered 48 of the 300 candidate families. Each batch was checked separately.
 
 | Batch | Families | Provisionally supported | Held |
 |---|---:|---:|---:|
@@ -12,11 +12,11 @@
 
 ## Meaning
 
-These are data-quality outcomes, not solver-accuracy results. A family is one source problem with linked teaching exercises. Ninety-six primary machine reviews were collected using Muse Spark 1.3 Free and independent Luna reviewers, followed by coordinator source inspection and mathematical checks where applicable. This group was risk-prioritized: 43 high-risk and 5 medium-risk families. Its hold rate is not an estimate of the full dataset's error rate.
+One family contains a source problem and its teaching exercises. Two independent automated reviews per family produced 96 assessments, followed by source and calculation checks. The 43 high-risk and 5 medium-risk families cannot establish a dataset-wide error rate or solver accuracy.
 
 The primary hold categories are five scientific reviewer disagreements, three reviewer-explanation checks, three source defects and one candidate-derivation correction. Some holds identify reviewer mistakes, not wrong training answers. One case has both a candidate derivation defect and a reviewer disagreement. Correct final answers were not sufficient to pass flawed reasoning or incomplete inputs.
 
-A missing shared source paragraph was restored in a separate crop and reviewed independently, but its active teaching views have not yet been rebuilt. All raw evidence is preserved privately. An initial coordinator symbol-reading concern was disproved by a higher-resolution original source; the existing target was correct.
+A separate crop restored a missing source paragraph. Its teaching exercises still needed rebuilding. A higher-resolution image resolved a disputed symbol and confirmed the original answer.
 
 ## Release boundary
 
@@ -24,6 +24,6 @@ The 36 supported families are provisional review outcomes, not a released traini
 
 The active candidate index and component hashes remained unchanged. Including the previously completed first batch, 60 current families now have review evidence; 240 families remain unreviewed, in twenty batches or five groups of four. Repairs and replacement work is separate from that count.
 
-Recommended next action: resolve or replace the twelve held families, rebuild all affected linked exercises and validate them, then review the next four batches after the user's checkpoint. Do not use reviewer majority voting to manufacture certainty. The unchanged-base comparison and no-regression training gates remain required.
+The twelve held families need a source check or a replacement and a fresh review of each linked exercise.
 
 Private questions, answers, raw reviews and held-out evaluation material are not included in this publication.

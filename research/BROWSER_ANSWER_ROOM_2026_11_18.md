@@ -8,7 +8,7 @@ We also found that an inferred answer could require an equation or coordinates. 
 
 The change passed 20 controller tests, 16 web tests and four checks of historical answer parsing. The Chrome interface test covered reading and writing progress, interruption, cancellation and preserving partial output.
 
-We reran the same user-supplied geometry question before publishing, using the real Qwen3.5-4B step-30 model in Chrome with H0 and a 1,280-token response limit.
+The Chrome test used a geometry problem, Qwen3.5-4B at step 30, the H0 harness and a 1,280-token limit.
 
 | Measurement | Observed |
 |---|---|
@@ -18,7 +18,7 @@ We reran the same user-supplied geometry question before publishing, using the r
 | Draft removed | None |
 | Final answer | A valid point on the required curve, displayed in the answer box |
 
-An independent geometry check confirmed the returned point. The supplied question had no answer choices, so we could not score completeness against an intended option list. The UI still showed its existing review notice because the draft did not produce a separate CHECK section. The model included a point check in its working.
+An independent geometry check confirmed the point. The question omitted the choices, so the test could not establish whether the answer covered every correct option. The model checked the point in its working. The interface still flagged the missing CHECK section.
 
 The first draft's prompt, generated token IDs and text matched the earlier 1,280-token attempt exactly. The revised final-answer step could read that complete draft and submit the supported point.
 

@@ -1,4 +1,4 @@
-// The coordinator sets the immutable Hugging Face revision after publication verification.
+// Pin browser downloads to the published Hugging Face revision.
 export const QWEN4B_ROOT = import.meta.env.VITE_QWEN4B_MODEL_ROOT || 'https://huggingface.co/OmTheLast/LlamaJEE-4B-ONNX-WebGPU/resolve/5871c9b3254effce078432f1ea98c4896c4a22d3/';
 export const QWEN4B_MODELS = {
   '4b-step30': '4B · trained step 30',

@@ -1,11 +1,17 @@
-# Composition of the 120-family pilot
+<h1 align="center">4B pilot data</h1>
 
-These charts describe selected data, not model performance. The complete report is [here](../../research/PILOT120_DATASET_2026_10_30.md).
+**The pilot includes 20 Main and 20 Advanced questions each in physics, chemistry and mathematics.**
 
-- `composition`: counts and percentages of 120 distinct source-problem families. Each family has three teaching exercises. Whole-dataset percentages use 120 as their denominator.
-- `topic-composition`: one provisional primary topic per family, with percentages within each 40-family subject. Other concepts may overlap. This is not full syllabus coverage.
-- `token-composition`: measured assistant-target tokens from one copy of all 360 exercises, with 78,922 tokens as the denominator. This is not an adopted training schedule or loss weighting.
+[View the breakdown](composition.png) · [Download the counts](composition.csv)
 
-Reasoning demand is a provisional source-based assessment, not calibrated difficulty. A valid or flawed checking step is something the model is asked to assess; it does not label the complete solution as correct or incorrect.
+Each question has three exercises. They cover planning a method, checking a step and writing a full solution.
 
-The private source images, teaching targets, family-level inventory and review evidence are not included. No model training occurred while preparing this package.
+| Chart | What counts as 100% |
+|---|---|
+| [Question mix](composition.svg) | 120 questions, with 20 per subject and exam |
+| [Topics](topic-composition.svg) | 40 questions per subject, with one primary topic each |
+| [Answer length](token-composition.svg) | [78,922 target tokens](token-composition.json) across all 360 exercises, counted once |
+
+Difficulty estimates are provisional. A deliberately flawed step tests whether the model can spot an error. Token shares describe the examples, independent of training weights.
+
+[Selection and limits](../../research/PILOT120_DATASET_2026_10_30.md) · [Results](../README.md)

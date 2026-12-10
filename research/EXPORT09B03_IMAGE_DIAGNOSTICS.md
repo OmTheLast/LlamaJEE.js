@@ -47,7 +47,7 @@ Full-model FP32 on Metal stopped during loading at its configured memory limit: 
 
 Prefer extending the **original-weight-preserving conversion** before producing another fully requantized 9B package. The immediate dependency is a complete faithful decoder, embedding lookup and output head using those original quantized values, plus correct normalization conventions and separate checkpoint adapters. Check full original-versus-export outputs on text and both image fixtures, including failures; do not require the export to magically correct an existing model error, and do not label a changed answer a faithful reproduction.
 
-Only after that comparison should checkpoint choices and hosted weight files be connected to the public website. Original image weaknesses must remain visible. The public website still runs the separate 0.8B preview; this round does not claim to finish the requested 9B release. No mobile performance claim.
+Only after that comparison should checkpoint choices and hosted weight files be connected to the public website. Original image weaknesses must remain visible. At this stage the public site ran the 0.8B preview. The 9B release and mobile performance were still untested.
 
 ## Published evidence
 

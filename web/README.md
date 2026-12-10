@@ -1,81 +1,67 @@
-# LlamaJEE.js browser solver
+<h1 align="center">LlamaJEE.js · Browser solver</h1>
 
-Load a model, choose how it should work through the question, and enter a problem. The model runs on your device. The public solver has no inference API and does not require an API key.
+**Paste a JEE question and see the answer and working on your device.**
 
-The interface is a chat layout: saved chats on the left (kept in this browser's local storage), the conversation in the middle and the question box at the bottom. Model, solving approach, question hints, response limit and theme live in the Settings panel. Each message is still solved as an independent question; earlier messages are not sent to the model. Dark and bright themes follow the ompatnaik.com palette. During `npm run dev`, adding `?preview` to the URL shows clearly labelled sample chats for layout review; this block is removed from production builds.
+[Open the solver](https://ompatnaik.com/llamajee/) · [Alternate address](https://llamajee.ompatnaik.com/)
 
-- [Open the solver](https://ompatnaik.com/llamajee/)
-- [Alternate address](https://llamajee.ompatnaik.com/)
-- [Harness code and completed comparison](../harnesses/README.md)
-- [Chrome test of reading, writing and timeout behavior](../research/BROWSER_PROGRESS_2026_11_16.md)
-- [Final-answer input limit and Chrome retest](../research/BROWSER_ANSWER_ROOM_2026_11_18.md)
+Desktop Chrome or Edge with WebGPU · no API key · chats stay in this browser · phone support untested.
 
-## Models
+## Try a question
 
-| Choice | What it loads | Question input |
-|---|---|---|
-| 4B trained step 30 | Pinned Qwen3.5-4B base plus the exact saved step-30 adapter | Text |
-| 4B unchanged base | The same base decoder with zero adapter changes | Text |
-| 9B unchanged base and five saved checkpoints | Existing Qwen3.5-9B browser archive | Text or image |
-| 0.8B separate demo | Separate unchanged Qwen3.5-0.8B model | Text or image |
+In **Settings**, choose a model. Select **Download and load**, then paste the full question with any options. Each message starts a fresh problem, so include any details you need from an earlier chat.
 
-An adapter is a small set of trained changes applied to the original model. A checkpoint is a saved training state. The 9B archive preserves Reliable01 steps 30, 60 and 90, the 16-layer coverage step 60, and the 60-family data-expansion step 60. These are experimental models; a completed answer can still be wrong.
+| Question | Model and download |
+|---|---|
+| Text | **4B** unchanged base or trained step 30 · up to 3.1 GB |
+| Text or image | **9B** base or five saved versions · up to 5.7 GB plus 1.84 GB for images |
+| Smaller download with image support | **0.8B** demo · about 850 MB |
 
-The 4B browser package is up to 3.1 GB. The 9B text package is up to 5.7 GB, with another 1.84 GB for its optional image encoder. The 0.8B demo is about 850 MB. Browser caching may reduce repeat downloads; storage persistence is not guaranteed. Runtime memory exceeds file size. Desktop Chrome or Edge with WebGPU is recommended; phone compatibility is not established.
-
-The 4B package's old engineering image graph was fixed to a 64×64 synthetic fixture. It is not offered as a question-image reader. Paste the full question as text, or select a 9B/0.8B option for an image. Existing 9B images are fitted into 384×384 pixels; small labels may become unreadable. Image answers remain unverified.
-
-## Solving approaches
-
-These options use the same selected model. Changing the approach does not reload its weights. Switching between 4B base and step 30 changes only the small adapter factors; switching model sizes releases the previous worker.
-
-- **Original:** one bounded response.
-- **H0, final-answer recovery (default):** if the response reaches its token cap, ask for a typed final answer.
-- **H1, continuation:** on a token cap, continue the original response, then request a final answer.
-- **H2, remaining task:** on a token cap, ask for a short task state, attempt that task, and request a final answer. An invalid state falls back to the H0 submission policy, with a warning.
-
-Recovery is attempted only after a token cap. A repetition stop, cancellation, time limit or oversized input is not presented as successful recovery. The page preserves the available working and warns that it is unverified. Typed numeric answers and option labels appear plainly in the answer card; the original response stays visible below.
-
-These are browser adaptations of the completed native comparison. Browser prompts, precision, limits and image handling differ. Native development-set accuracy is not a browser accuracy claim. The interface checks formatting, flags malformed recovery submissions, and checks one narrow constant-acceleration example; it does not verify general mathematics or science.
+Try “A particle starts from rest and accelerates at 2 m/s² for 3 seconds. How far does it travel?” You can check the result against **9 metres**. Check the reasoning too. The app catches some format errors but can miss wrong answers.
 
 ## Limits and stopping
 
-The direct output choices are 128, 384, **768 by default**, or 1,280 tokens. A token is a small piece of text. H0 may add 96 output tokens. H1 allows 512 continuation tokens plus 96 submission tokens. H2 allows 96 state tokens, 416 recovery tokens and 96 submission tokens, with the documented fallback policy.
+The default **H0** approach asks the same model for a final answer if the draft runs out of space. In **Settings**, choose **Original** for one response, **H1** to continue the draft once, or **H2** to identify and try the remaining task. Switching approaches needs no new download.
 
-For either 4B checkpoint, the page shows how many input tokens the model has read, then how many output tokens it has written. The timer restarts each time either count advances. A stage stops after two minutes without an advancing token count. Active reading and writing can continue until the stage finishes or reaches its token limit. A recovery stage gets its own timer and progress counts. You can stop a run at any time.
+On 4B, the page counts tokens (pieces of text) as it reads and writes. Each stage stops after two minutes without progress. **Stop generation** keeps the model loaded. **Release model from memory** ends the worker, including a stuck download.
 
-Each 4B stage accepts up to 1,536 prepared input tokens. Before a final-answer call, the browser counts the complete question, instructions, draft and chat formatting. It uses the full draft when it fits. If needed, it removes part of the draft's middle, keeps the opening and latest work, and shows a notice. The original working stays visible. A question too large to fit still shows an error. Repeated output can also stop generation.
+<details>
+<summary>What happens when a response runs long?</summary>
 
-When the answer format is inferred, the final-answer step can return an equation, coordinates or a written answer. An explicit option or numeric format still requires that format. The final-answer step allows 96 output tokens separately from its input limit.
+Choose 128, 384, 768 (default) or 1,280 output tokens. H0 allows 96 more for the answer. H1 adds up to 512 before that answer. H2 splits those 512 between a task description (96) and more work (416). If the description fails validation, H2 falls back to H0.
 
-New recovery approaches on the older models also use bounded stages. The original 9B one-response option retains its earlier ten-minute generation limit and 1,536-token input bound. The original 0.8B option has a ten-minute controller bound.
+Each 4B stage allows 1,536 input tokens including instructions and formatting. If the final prompt is too long, the app can omit the middle of the draft and shows a notice. The full working stays visible. A question that cannot fit still stops the run.
 
-**Stop generation** requests cancellation and keeps the loaded model for another question. **Release model** terminates its worker and releases model memory; use this during a download or if the runtime stops responding. Changing the model or approach is disabled while a run is active. Cancellation is cooperative between GPU operations, so an operation already submitted may finish first.
+Automatic answer format allows words, equations and coordinates. Selecting a number or option requires that format. Repetition, cancellation, timeouts and oversized inputs can leave an incomplete response. Only a token limit triggers recovery.
 
-## Runtime and exact model files
+Original mode on 9B and 0.8B has a ten-minute limit. The 9B input limit is 1,536 tokens. A GPU operation may finish before cancellation takes effect.
 
-Both 4B and 9B use custom ONNX Runtime WebGPU decoders with Transformers.js tokenizers. They preserve the compressed source weights and supply adapters separately. They are not standard Transformers.js `from_pretrained` packages. The 0.8B path uses Transformers.js directly.
+</details>
 
-- [4B ONNX browser package](https://huggingface.co/OmTheLast/LlamaJEE-4B-ONNX-WebGPU), pinned revision `5871c9b3254effce078432f1ea98c4896c4a22d3` in `qwen4b-config.js`.
-- [9B ONNX browser package](https://huggingface.co/OmTheLast/LlamaJEE-9B-ONNX-WebGPU), pinned revision `81f9f6a2591a348994e655a8ea8302c392b9dce2` in `archive-config.js`.
-- [0.8B ONNX demo](https://huggingface.co/onnx-community/Qwen3.5-0.8B-ONNX), pinned revision `c0d619322dad7c4441a8841a53fc59772ddddcc0` in `harness.js`.
+<details>
+<summary>Compare model files and memory needs</summary>
 
-The 4B runtime checks the published package identity and all 18 step-30 factor hashes before using them. Conversion checks and simple browser questions do not establish agreement on every input or general JEE accuracy.
+The browser may cache model files. Running a model needs more memory than its download size. The 9B image reader fits images into 384 × 384 pixels, so crop around small labels. The 4B test image reader only supported a fixed 64 × 64 sample and is disabled.
 
-## Run and publish
+- [4B package](https://huggingface.co/OmTheLast/LlamaJEE-4B-ONNX-WebGPU) · [pinned revision](qwen4b-config.js). Step 30 adds learned changes called an adapter. Switching to base removes their effect. The loader checks all 18 adapter files.
+- [9B archive](https://huggingface.co/OmTheLast/LlamaJEE-9B-ONNX-WebGPU) · [pinned revision](archive-config.js). Compare steps 30, 60 and 90, or the two step-60 versions trained with more layers or more questions.
+- [0.8B demo](https://huggingface.co/onnx-community/Qwen3.5-0.8B-ONNX) · [pinned revision](harness.js). This runs directly in Transformers.js.
 
-From a repository clone:
+The larger models use Transformers.js to split text into tokens and custom ONNX Runtime WebGPU code to generate answers. They keep the compressed weights and adapters separate. Results from the Mac runtime can differ.
+
+</details>
+
+## Verify it yourself
+
+From the repository root, install the web dependencies and run the checks with Node.js and npm.
 
 ```sh
 cd web
 npm ci
-npm run check
-npm run build
-npm run dev
+npm run check    # Test the solver controls and answer handling
+npm run build    # Write the static site to dist/
+npm run dev      # Start a local development server
 ```
 
-The local web server only serves static assets. Inference remains in the browser. Tests and builds do not download or run a model. `VITE_QWEN4B_MODEL_ROOT` and `VITE_ARCHIVE_MODEL_ROOT` allow explicit model-root overrides for controlled tests; ordinary builds use the pinned public URLs.
+The checks and build run without model weights. Add `?preview` to the development URL to see labelled sample chats without downloading a model. Production builds omit the samples.
 
-`npm run build` produces `dist/`. The relative asset base supports `/llamajee/`. The canonical deployment is `OmTheLast/omthelast.github.io/llamajee/`; copy only the built page and assets there. The project repository's `docs/` serves the alternate address and retains its own `CNAME`. Do not copy that `CNAME` into the portfolio site.
-
-No private question corpus, answer keys, review records or user attempts are bundled with this application.
+[Solving approaches](../harnesses/README.md) · [Chrome timing tests](../research/BROWSER_PROGRESS_2026_11_16.md) · [Final-answer tests](../research/BROWSER_ANSWER_ROOM_2026_11_18.md)

@@ -1,16 +1,35 @@
-# Custom 9B ONNX browser prototype
+# First 9B browser prototype
 
-Read [the results and failed gates](../../research/EXPORT09B02_BROWSER_PROTOTYPE.md) before using this research code. This is a development prototype, not a released model loader.
+**Chrome and the CPU produced the same 271 tokens on a text problem.** Both answered 6 for an image of 2 + 3. The original model answered 4. The [released version](../original_quantization/) keeps the original 4-bit weights.
 
-## Inputs and layout
+[Results and failed checks](../../research/EXPORT09B02_BROWSER_PROTOTYPE.md) · [Measurements](summary.json)
 
-Run from the repository root, in an isolated Python environment with the versions in `package-versions.json`. The scripts expect the pinned `Qwen/Qwen3.5-9B` revision `c202236235762e1c871ad0ccb60c8ee5ba337b9a` under `data/jee/training/next01/export09b01/upstream-bf16/`, and the previously converted Reliable01 step-60 PEFT files under `peft-reliable01-step060-v1/` alongside it. See the preceding export report and representation converter. These large files are not included here.
+## Reproduce the prototype
 
-1. `export09b_layer_probe.py --layer 29 --version v3 --accuracy-level 0` and the layer31 probe validate real-weight component graphs against Transformers and native ONNX Runtime.
-2. `export09b_text_proto.py` creates independently recorded shards in `data/jee/training/next01/export09b02/text-q4-v2/`. Export resumes only when source/config/adapter identities and artifact hashes match. Source changes require a new version.
-3. `run_export09b_text_proto.py --max-new-tokens 384` runs the text CPU control. `export09b_vision_probe.py` creates the fixed-resolution image encoder. `make_export09b_image_fixture.py` prepares the synthetic image control; the runner’s `--image --max-new-tokens 64` option exercises it.
-4. The HTML prototypes expect a static test root containing those exported folders plus a `runtime/` directory with the recorded ONNX Runtime Web distribution, a `transformers/` distribution and the pinned tokenizer JSON/config files under `tokenizer/`. They compute in the browser. Serve only that test folder, not the private project root. The text page accepts `?image=1` for the fixed preprocessed image fixture.
+<details>
+<summary>Set up the files and run the checks</summary>
 
-The image fixture is preprocessed in Python; arbitrary user screenshots are not implemented. Current scripts specialize to this model’s dimensions. Caller-side process deadlines were used for export/native checks; the browser has a ten-minute deadline and a stop control. Browser peak memory remains unmeasured. Do not put these large test artifacts into GitHub or treat a successful run as a JEE benchmark.
+Use an isolated Python environment with the [recorded versions](package-versions.json). Under `data/jee/training/next01/export09b01/`, place Qwen3.5-9B revision `c202236235762e1c871ad0ccb60c8ee5ba337b9a` in `upstream-bf16/` and the [converted adapter](../#convert-a-training-adapter) in `peft-reliable01-step060-v1/`. These inputs require separate setup.
 
-The inference code follows the installed Hugging Face Transformers Qwen3.5 model implementation and uses ONNX Runtime’s quantizer. Upstream model licensing and dependency licenses still apply. The exact input identities and bounded measurements are in `summary.json`; it contains no private evaluation material.
+From the repository root, set a time limit for each process. The first two commands compare individual layers against Transformers and ONNX Runtime.
+
+```sh
+cd conversion_lab/browser_proto
+python export09b_layer_probe.py --layer 29 --version v3 --accuracy-level 0
+python export09b_layer_probe.py --layer 31 --version v3 --accuracy-level 0
+python export09b_text_proto.py
+python run_export09b_text_proto.py --max-new-tokens 384
+python export09b_vision_probe.py
+python make_export09b_image_fixture.py
+python run_export09b_text_proto.py --image --max-new-tokens 64
+```
+
+</details>
+
+The exporter writes to `data/jee/training/next01/export09b02/`. Resume only with matching source, configuration, adapter and file hashes. Use a new version for changed inputs.
+
+## Check Chrome
+
+Serve only a test folder with the HTML pages, exported folders, ONNX Runtime Web in `runtime/`, Transformers.js in `transformers/` and the matching tokenizer JSON files in `tokenizer/`. Open `export09b_text_browser.html`. Add `?image=1` for the fixed 384 × 384 image prepared in Python.
+
+The browser has a stop control and a ten-minute limit. Peak memory was unmeasured. This prototype uses Qwen3.5-specific shapes, the Transformers implementation and ONNX Runtime's quantizer. Upstream licenses apply.

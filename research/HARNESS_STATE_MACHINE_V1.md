@@ -4,7 +4,7 @@
 
 ## State 1: solve
 
-Input: original image, visible response contract, subject hint only when supplied by the user.
+Input: original image, visible response contract, optional subject hint.
 
 Output ledger:
 
@@ -49,4 +49,4 @@ Commit behavior passed a development diagnostic after deterministic normalizatio
 
 The first three-question Chemistry Advanced diagnostic rejected draft-conditioned verification:4B scored0/3 and9B obtained one correct label with scientifically invalid reasoning. A blind whole-question fact table also remained verbose. One independent claim per call produced24/24 parseable, uncapped outputs across4B and9B, but only1/12 and3/12 decisive chemistry claims were correct. Therefore atomic verification is retained as a stopping/format primitive, not a correctness oracle. High-risk checks should be independent of the solver's selected answer, compared externally, and route uncertainty to abstention or trusted evidence. Full evidence is in `VERIFICATION_DIAGNOSTICS_RESULT.md`.
 
-Solve and scientific verification remain experimental. This file does not authorize training.
+Solve and scientific verification remain experimental.

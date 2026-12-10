@@ -1,16 +1,33 @@
-# MLX adapter portability lab
+# Run the 9B model in a browser
 
-This folder contains the representation converter used in the documented 9B feasibility experiment. It converts this project's Qwen3.5 MLX-VLM LoRA A/B tensors to standard PEFT tensor names, orientations and scaling. It does **not** convert the base model, produce ONNX, or make an adapter browser-compatible by itself.
+**[Open the solver](https://ompatnaik.com/llamajee/) and choose a 9B checkpoint.** Text downloads total about 5.69 GB. Image support adds 1.84 GB and remains experimental.
 
-The tested Reliable01 fixture used rank4 and MLX scale2, which maps to PEFT `lora_alpha=8`. The script validates layer/projection coverage and runs randomized low-rank delta equality before writing a new output directory.
+| To see how it works | Start here |
+|---|---|
+| Run the released model | [Browser code](../web/) · [Model files](https://huggingface.co/OmTheLast/LlamaJEE-9B-ONNX-WebGPU) |
+| See why the export changed | [First prototype](browser_proto/) · [Image tests](image_diagnostics/) |
+| Check the final export | [Original 4-bit weights](original_quantization/) |
+
+## Convert a training adapter
+
+Convert the changes learned at Reliable01 step 60 from MLX to Hugging Face PEFT. The base model stays untouched.
+
+<details>
+<summary>Run the converter</summary>
+
+Run from the repository root with Python, NumPy and `safetensors`. The output directory must be new.
 
 ```sh
-python convert_mlx_lora_to_peft.py \
-  --source /path/to/adapter.safetensors \
-  --settings /path/to/jee_adapter.json \
-  --output /new/path/peft-adapter \
+python conversion_lab/convert_mlx_lora_to_peft.py \
+  --source adapters/reliable01-step060/adapter.safetensors \
+  --settings adapters/reliable01-step060/jee_adapter.json \
+  --output peft-reliable01-step060-v1 \
   --base-model Qwen/Qwen3.5-9B \
   --base-revision c202236235762e1c871ad0ccb60c8ee5ba337b9a
 ```
 
-Requirements: Python, NumPy and `safetensors`. The output still requires full native PEFT parity against the exact upstream model before fusion. Read the [experiment result](../research/EXPORT09B01_STAGE_B_RESULT.md) for what passed and why browser export stopped.
+</details>
+
+Expect 18 tensors, a config and a manifest. The converter checks layer coverage and tests the transposed matrices on random inputs. Rank 4 and scale 2 give `lora_alpha=8`.
+
+[Compare outputs](../research/EXPORT09B01_STAGE_B_RESULT.md) before merging the adapter. Browser use still requires ONNX export.

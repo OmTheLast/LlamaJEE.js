@@ -1,19 +1,32 @@
-# What training changed, in charts
+<h1 align="center">Training results</h1>
 
-![Answer scores at checkpoints in three separate studies](training_trajectories.png)
+**Compare each checkpoint with the unchanged model on the same questions.**
 
-**Checkpoint trajectories.** Each panel uses a different development set; the dashed line is that study's unchanged 9B result. The first 30-family run gained on its 12-question validation at step 60 but dropped sharply later. Recipe02's two exercise mixtures reached 13/18 early, then developed short-output failures. Reliable01's lower-rate, uniform-target run remained stable but tied the base at 7/12. The first run's separate 29-question evaluation tied 22/29; Recipe02's separate 36-question comparison was base 19, A 19, B 20. The graph does **not** combine those evaluation sets into a single trend. Sources: [first controlled report](../EXPERIMENT_HISTORY.md), [Recipe02 report](https://github.com/OmTheLast/JEE_9B_MODEL/blob/main/EXPERIMENT_HISTORY.md) and the original local experiment records described there. Values are transcribed into [`training_trajectories.csv`](training_trajectories.csv).
+![Correct answers across three 9B training runs, with each baseline marked by a dashed line](training_trajectories.png)
 
-![Exact answers and procedural validity for the latest series](latest_tradeoffs.png)
+Read each panel separately. The first 9B run rose from 9/12 to 11/12 at step 60, then fell to 2/12 at step 180. Both Recipe02 runs reached 13/18 early and fell to zero as replies became too short. Reliable01 stayed at 7/12.
 
-**Latest controlled series.** Every row uses the same 12-question Validation01 development slice, so the two panels can be read together. The 16-layer arm gives one additional exact answer but substantially fewer procedure points. The 60-family arm ties the base on answers and has fewer procedure points. Procedure points are coordinator judgments: valid=2, partly valid=1, invalid=0; they are not independent expert certification. The set was reused for checkpoint decisions and cannot establish broad JEE accuracy. Data come from [`history.csv`](../history.csv) and the per-arm decisions in [EXPERIMENT_HISTORY.md](../EXPERIMENT_HISTORY.md).
+[Chart data](training_trajectories.csv) · [Experiment history](../EXPERIMENT_HISTORY.md)
 
-![Unchanged 4B and 9B by subject/exam cell](model_selection_pilot24.png)
+## Compare the results
 
-**Small-model selection pilot.** Qwen3.5-4B scored13/24 versus15/24 for unchanged Qwen3.5-9B on the same24 reused2025 development questions. The cell view exposes the decisive problem hidden by the close overall score:4B was0/4 in Chemistry Advanced and capped on all four. Values are in [`model_selection_pilot24.csv`](model_selection_pilot24.csv). This set has been used for model selection and is not untouched evidence.
+| Test | Finding | Data |
+|---|---|---|
+| [9B working quality](latest_tradeoffs.png) | On the same 12 questions, adapting 16 layers gained one correct answer but lost three points for working. Doubling the training families left correct answers at 7/12. | [Scores](../history.csv) |
+| [4B and 9B by subject](model_selection_pilot24.png) | On 24 reused 2025 questions, 4B scored 13 and 9B scored 15. The 4B model hit the token limit on all four Advanced chemistry questions and scored zero there. | [Scores](model_selection_pilot24.csv) |
+| [Final-answer recovery](completion_control_pilot24.png) | Forcing a final choice and normalizing its format on capped drafts raised 4B to 15/24 and 9B to 19/24. Asking for a shorter answer alone did not help. | [Scores](completion_control_pilot24.csv) |
 
-![Raw and completion-controlled results](completion_control_pilot24.png)
+Working earned 2 points for a valid method, 1 for a partial method and 0 for an invalid method. These ratings lack independent expert review. The [recovery test](../research/COMPLETION_CONTROL_RESULT.md) changed the answering code only. Earlier working supported all six recovered answers at least in part.
 
-**Completion state.** A natural-language controller did not improve strict answers. Pre-filling the answer state and deterministically normalizing explicit option labels/numbers raised the trigger-only effective results to15/24 for4B and19/24 for9B. Coordinator review found the six recovered correct choices supported or partly supported by their preceding drafts. Wrong drafts still produced wrong choices. Values are in [`completion_control_pilot24.csv`](completion_control_pilot24.csv); the full limitations are in the [completion report](../research/COMPLETION_CONTROL_RESULT.md).
+Separate evaluations gave different results. The first 9B run tied the base at 22/29. On 36 questions, Recipe02 scored 19 for the base, 19 for A and 20 for B. These development tests exclude the reserved 2026 set.
 
-Rebuild the historical training charts with `python3 charts/make_charts.py` and the model-selection charts with `python3 charts/make_model_selection_charts.py` from the repository root after installing matplotlib. Both SVG and PNG files are generated. The charts contain no exam questions, model response text, private keys or user attempts. The protected 2026 final set was not used.
+## Rebuild the charts
+
+Run from the repository root with Matplotlib and NumPy installed. Both scripts write PNG and SVG files.
+
+```sh
+python3 charts/make_charts.py
+python3 charts/make_model_selection_charts.py
+```
+
+[Training data mix](pilot120/README.md) · [9B model card](../README-DETAILS.md) · [4B confirmation test](../research/CONFIRMATION120_NATIVE_2026_12_03.md)

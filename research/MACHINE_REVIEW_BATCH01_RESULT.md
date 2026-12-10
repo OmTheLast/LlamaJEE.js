@@ -34,7 +34,7 @@ The held item was a resonance-tube problem with a convention dispute. Its replac
 
 ## Reviewer limitations discovered
 
-The attempted third-review path was itself informative. One free reviewer produced unusable output on both image and text inputs. Another did not support image inspection, but produced usable structured decisions for three answer-free text transcriptions and hit its output cap on two. Those two cases were admitted only because both original image reviewers agreed and the remaining caveats were resolved by complete deterministic derivations. This exception does not apply when an unresolved caveat could change the target.
+One additional automated review produced unusable results on both images and text. A text-only check returned three usable decisions from five answer-free transcriptions and hit its output limit twice. In those two cases, both original image reviews agreed and independent calculations resolved every caveat. Any uncertainty that could change the answer still disqualified the exercise.
 
 ## What this establishes
 

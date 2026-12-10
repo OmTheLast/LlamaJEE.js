@@ -4,7 +4,7 @@
 
 ## Status
 
-The first balanced training-data tranche for the approximately 4B program is prepared and has passed coordinator contract review plus processor-level integrity checks. **No 4B optimizer update has run.** The training safety lock remains active.
+The first balanced training-data tranche for the approximately 4B program is prepared and has passed a check of the training format plus processor-level integrity checks. **No 4B optimizer update has run.** The training safety lock remains active.
 
 The underlying exam questions, images, answers, annotations, review pages and prepared tensors are private and are not included in this repository.
 

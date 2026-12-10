@@ -1,9 +1,13 @@
-# Original MLX quantization conversion — reference source
+# Keep the original 9B weights
 
-These are the exact source snapshots used for the preserved-weight export and native controls, retained for inspection. They are engineering scripts from the project workspace, **not a turnkey command for a fresh public clone**. They expect its frozen source-download metadata, synthetic diagnostic fixtures and original adapter layout; none of the private JEE question sets is needed or published here.
+**[Use the browser model](https://ompatnaik.com/llamajee/) or [inspect its files](https://huggingface.co/OmTheLast/LlamaJEE-9B-ONNX-WebGPU).** The export keeps the original MLX 4-bit values, scales and offsets. It applies the training adapter separately, without retraining.
 
-Dependencies include the helper modules in `../browser_proto/` and the synthetic-fixture controls in `../image_diagnostics/`. The original project layout sets the root two levels above the scripts. Preserve source identities and choose a new experiment directory when adapting these paths; the exporter intentionally refuses to resume with changed source identities.
+The [release checks](../../research/EXPORT09B04_ORIGINAL_BROWSER_RELEASE.md) matched the original output token for token in 18 of 18 CPU runs and 10 of 10 Chrome runs at the same calculation precision. That includes [two wrong image answers](../image_diagnostics/).
 
-The browser-ready model package is [hosted separately](https://huggingface.co/OmTheLast/LlamaJEE-9B-ONNX-WebGPU). Its manifest records original model revision, adapter source hashes, every binary hash and the explicit graph input shapes. The working browser implementation is in [`../../web/`](../../web/). See the [release report](../../research/EXPORT09B04_ORIGINAL_BROWSER_RELEASE.md) for completed checks and limits.
+## Inspect the export
 
-No optimizer updates or newly trained weights were produced by this conversion. The earlier requantized prototype remains preserved alongside this source.
+The model manifest lists the source revision, adapter and file hashes, and input shapes. The [browser code](../../web/) uses ONNX Runtime WebGPU and the Transformers.js tokenizer.
+
+These scripts assume the original folder layout, with the project root two levels up. A fresh clone lacks the download records, original adapter layout and prepared test inputs. See the [prototype helpers](../browser_proto/) and [image tests](../image_diagnostics/) for dependencies.
+
+Keep the recorded source versions. If you change paths or inputs, start in a new export directory. The exporter rejects a resumed run when the source changes.
