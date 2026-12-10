@@ -1,59 +1,47 @@
 <h1 align="center">LlamaJEE.js</h1>
 
-**Solve IIT JEE questions on your device with an experimental browser model.**
+**Solve JEE Main and Advanced questions in your browser and see the working behind each answer.**
 
-[Try the solver](https://ompatnaik.com/llamajee/)
+[Open the solver](https://ompatnaik.com/llamajee/) · [See a sample](assets/solver-preview.png)
 
-Desktop WebGPU · no account or inference API · 4B download: about 3.1 GB, plus runtime memory · phone support untested.
+Desktop WebGPU · Questions stay on your device · No account or API key · Phone support untested
 
-Built by Om Patnaik · September–December 2026.
+Built by Om Patnaik · September–December 2026
 
-## Try it
+[![Sample preview of the solver showing a physics question, its answer and the first step](assets/solver-preview.png)](https://ompatnaik.com/llamajee/)
+
+## Try a question
 
 | Where | First step |
 |---|---|
-| Browser | Open the solver, load **4B unchanged base**, then paste a complete text question. |
-| Apple Silicon Mac | Run the [original local 9B lab](local_lab/README.md#run-it). |
+| [Browser](web/README.md) | Load **4B** (up to 3.1 GB plus runtime memory). Paste the question and all options. |
+| [Apple Silicon Mac](local_lab/README.md#run-it) | Run the **9B** lab to compare saved models on the same question. |
 
-You get an answer and the model's working. To explore without downloading weights, read the [experiment history](EXPERIMENT_HISTORY.md).
+A correct answer can hide a wrong step. Open **Working** to check the method before relying on it.
 
-## Why
+## Did training help?
 
-You should be able to check how a solver reached its answer. This project tests both model training and the code that guides its responses; answers can still be wrong.
+![Correct answers on two different tests. Chrome text fell from 12/24 to 10/24. Mac images rose from 66/120 to 77/120.](charts/comparison.svg)
 
-## Latest result
+After 30 training updates, Qwen3.5-4B got **2 fewer answers right in [Chrome](research/FRESH_BROWSER_COMPARISON_2026_11_22.md)** and **11 more on the [Mac](research/CONFIRMATION120_NATIVE_2026_12_03.md)**. The tests used different questions. Compare each result with its own base model.
 
-**On 120 reserved question images, step 30 returned more correct answers; overall working quality stayed flat.**
+<details>
+<summary>Build notes, data and checks</summary>
 
-![Out of 120 questions: base 66 correct, step 30 77; with sufficient working, 59 and 68](charts/confirmation120.png)
+I kept the original model as a control. I scored the working separately because a correct answer can hide a bad calculation. On the Mac, the working score barely changed, from 188 to 187 out of 240.
 
-3 December 2026 · Same native MLX runtime and answering code, balanced across subjects and Main/Advanced. **These are not browser scores.** Procedure points were 188/240 for base and 187/240 for step 30 under automated review.
+Rebuild the chart from the [Chrome data](research/FRESH_BROWSER_COMPARISON_2026_11_22.json) and [Mac data](research/CONFIRMATION120_NATIVE_2026_12_03.json).
 
-**Base** is pretrained Qwen3.5-4B without our adjustments. **Step 30** adds our learned adjustments after 30 training updates. The earlier [fresh browser test](research/FRESH_BROWSER_COMPARISON_2026_11_22.md) remains **12/24 versus 10/24**; it used different questions and conditions.
-
-[Full comparison](research/CONFIRMATION120_NATIVE_2026_12_03.md) · [Aggregate data](research/CONFIRMATION120_NATIVE_2026_12_03.json). Rebuild with `python charts/make_confirmation120.py` (Matplotlib required).
-
-## Explore the work
-
-- [Models, downloads and browser setup](web/README.md) — 4B, archived 9B checkpoints and the smaller 0.8B demo.
-- [Training and test history](EXPERIMENT_HISTORY.md) — results, regressions and their test conditions.
-- [Mistakes versus training coverage](research/ERRORS_AND_TRAINING_COVERAGE_2026_11_24.md) — what failed and which topics were practiced.
-- [Harness code and comparisons](harnesses/) — the code that guides each model's response.
-
-## Notes from building it
-
-I learned that neat working does not guarantee a correct answer. I kept the unchanged model as a control and published the negative results. I separated the full prepared curriculum from the examples each checkpoint actually saw.
-
-## Verify it yourself
-
-From a clone, with Node.js installed:
-
-```bash
-npm --prefix web run check    # browser harness and output-handling checks
+```sh
+python3 charts/make_comparison.py  # Rebuild the chart
+npm --prefix web ci                # Install browser dependencies
+npm --prefix web run check         # Test the solver interface and answer checks
 ```
 
-These checks do not download models or measure JEE accuracy. The [4B browser release checks](research/STEP30_BROWSER_RELEASE_2026_11_06.md) record what was verified during conversion and browser testing.
+The tests run without downloading model weights. See the [browser release checks](research/STEP30_BROWSER_RELEASE_2026_11_06.md) for results with the model loaded.
 
-Built on Qwen3.5, MLX/MLX-VLM, ONNX Runtime and Transformers.js. Model metadata declares Apache-2.0; see the [model card and upstream terms](README-DETAILS.md).
+Built with Qwen3.5, MLX, MLX-VLM, ONNX Runtime and Transformers.js. [Model credits and Apache 2.0 terms](README-DETAILS.md).
 
-[Full model notes](README-DETAILS.md) · [Conversion code](conversion_lab/) · [Issues and lessons](ISSUES_AND_LESSONS.md)
+</details>
+
+[Experiments](EXPERIMENT_HISTORY.md) · [Training data](research/PILOT120_DATASET_2026_10_30.md) · [Solving methods](harnesses/) · [Browser conversion](conversion_lab/) · [Lessons](ISSUES_AND_LESSONS.md)
