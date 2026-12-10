@@ -8,9 +8,9 @@
 
 The immediate next experiment changes the solving harness, not the weights: run a matched concise answer-commit/loop-stop condition on Qwen3.5-4B and the unchanged 9B, first on the capped and Chemistry Advanced items. If it reduces caps without harming correct answers or procedures, repeat it across all 24. Only then perform the one-update LoRA/export preflight and choose whether to train.
 
-## Why the candidate list is open
+## How candidates qualified
 
-The user proposed Qwen3.5-4B, Gemma 3n E4B and LFM2.5 and explicitly allowed stronger alternatives. Candidates are admitted by product gates rather than brand or parameter label:
+The initial candidates were Qwen3.5-4B, Gemma 3n E4B and LFM2.5. The same requirements applied to every model considered for the browser.
 
 1. native image and text inference works;
 2. license and redistribution are acceptable;
@@ -33,7 +33,7 @@ The Qwen browser base proves that the browser runtime can load and generate. It 
 
 ## Stage 1: six-question screen
 
-The screen reused six coordinator-reviewed 2025 development questions, one per subject × exam cell. All candidates received the same images, prompt, deterministic decoding and 4,096-token ceiling.
+The screen reused six previously reviewed 2025 development questions, one per subject × exam cell. All candidates received the same images, prompt, deterministic decoding and 4,096-token ceiling.
 
 | Candidate | Strict answers | Parseable finals | Caps / malformed replies | Procedure points | Decision |
 |---|---:|---:|---:|---:|---|
@@ -104,7 +104,7 @@ This makes the next architecture clearer: separate bounded solving, targeted ver
 ## Evidence boundaries
 
 - The 24 questions are reused development data, not an untouched, official or statistically precise JEE benchmark.
-- Full 24-item coordinator procedure review remains pending; current Stage 2 numbers are strict answer/format/completion measures.
+- Full 24-item review of the working remains pending; current Stage 2 numbers are strict answer/format/completion measures.
 - Public-paper presence in base pretraining cannot be audited.
 - Quantized 4B and 9B artifacts are a product-behavior comparison, not a pure architecture experiment.
 - Gemma was blocked by access/terms, not defeated by a score.

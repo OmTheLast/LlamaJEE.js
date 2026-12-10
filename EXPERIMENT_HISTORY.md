@@ -1,8 +1,8 @@
 # How these JEE experiments developed
 
-This timeline documents **experiments**, not successive releases of a proven solver. The scores below came from different, small question sets. They should not be compared across rows as if they were one leaderboard. Original questions, answers, review traces, private references and local user interactions are not included in the Hub package.
+Each comparison uses its own questions and settings. Compare models within a test. Scores across tests measure different conditions.
 
-The [progress graphs](charts/README.md) visualize checkpoint trajectories and the latest answer-versus-procedure tradeoff. The [original local 9B lab](local_lab/README.md) and [Transformers.js browser demo](web/README.md) are both available in this GitHub repository; they run different model sizes and runtimes.
+[Charts](charts/README.md) · [Local 9B lab](local_lab/README.md) · [Browser setup](web/README.md)
 
 | Stage | What changed | What we learned |
 |---|---|---|
@@ -17,46 +17,39 @@ The [progress graphs](charts/README.md) visualize checkpoint trajectories and th
 | First 4B curriculum tranche | 60 balanced train-reserved families were rendered as 180 linked atomic-check, method-plan and solve/commit views; no weights were trained | Seven reviewed candidate versions caught instruction/target contradictions, rejection bias, mismatched rationales, provenance leakage and generic plans before training. All views passed pinned 4B image/token/mask preparation; expert review and expansion toward 300 families remain. |
 | 300-family 4B curriculum candidate | Twenty separately closed expansion batches raised the pool to 300 independent families and 900 linked views; no weights were trained | Seven defective or non-unique source records were rejected and replaced. The collective audit caught cross-batch method-label, numeric-normalization and unresolved-figure target defects, then passed all 900 image/hash/split/target/mask checks after repair. Expert review and a frozen release remain before training. |
 | Machine-review fallback Batch01 | The first 12-family high-risk review batch was closed without claiming unavailable human certification; no weights were trained | Eleven original families were retained, one disputed physics family was quarantined, and a reviewed same-cell replacement restored the 300-family/900-view candidate. Target-changing uncertainty now causes quarantine and replacement. This closes one batch, not the whole review program. |
-| Four-batch review group (02–05) | 48 families received 96 independent primary machine reviews and coordinator triage; no weights were trained | 36 provisionally supported and 12 held for source, explanation, disagreement or derivation follow-up. Review completion is not release approval. [Full aggregate report](research/REVIEW_GROUP01_2026_09_29.md). |
+| Four-batch review group (02–05) | 48 families received 96 automated reviews and source checks; no weights were trained | 36 provisionally supported and 12 held for source, explanation, disagreement or derivation follow-up. Review completion is not release approval. [Full aggregate report](research/REVIEW_GROUP01_2026_09_29.md). |
 
 The unchanged, pinned Qwen3.5-9B base is currently the default in the local JEE interaction lab. It is already hosted upstream; this archive does not redistribute it. The five included adapters let readers reproduce the **latest controlled series**, not a final model choice. The next learning question is whether reviewed atomic→composition→full-solve training views improve procedure and answer delivery while preserving the unchanged4B baseline. The [safety contract](research/TRAINING_SAFETY_GATES_V1.md) requires a new independent evaluation before any solver promotion.
 
-The protected Eval01 and reserved 2026 questions were not used to rescue a failed latest-series checkpoint. Development sets have been reused, so apparent gains on them are not independent evidence. Model-assisted/coordinator procedure ratings and source answers still have review limits.
+The protected Eval01 and reserved 2026 questions were not used to rescue a failed latest-series checkpoint. Development sets have been reused, so apparent gains on them are not independent evidence. Internal ratings of the working and source answers still have review limits.
 
-## 5 October 2026 — Screened escalation and review Batch06–09
+## 5 October 2026 — Review batches 06–09
 
-Sol reviewed twelve user-confirmed holds: six review issues resolved, six remain for scientific/source/target follow-up. The next four batches produced 30 provisionally supported families and 18 holds from 48 families and 96 primary reviews. The candidate stays 300 families/900 views, unreleased; no weights changed. There are 192 families still unreviewed, plus the repair queue. [Aggregate report](research/SOL_AND_REVIEW_GROUP02_2026_10_05.md). Future Sol use requires case-specific user confirmation.
-
+A second review resolved six of twelve earlier holds. Batches 06–09 added 96 automated reviews of 48 families. Of those, 30 had provisional support and 18 needed follow-up. The draft still contained 300 families and 900 exercises, with 192 families awaiting review. Model weights stayed fixed. [Review results](research/REVIEW_GROUP02_2026_10_05.md).
 
 ## 16 October 2026 — Review Batch10–13
 
 48 families reviewed: 30 provisionally supported, 18 held. 156/300 have review evidence; 144 remain. No training or weights changed. [Aggregate report](research/REVIEW_GROUP03_2026_10_16.md).
 
-
 ## 16 October 2026 — Review Batch14–17
 
 48 families reviewed: 18 provisionally supported, 30 held. 204/300 have review evidence; 96 remain. No training or weights changed. [Aggregate report](research/REVIEW_GROUP04_2026_10_16.md).
-
 
 ## 18 October2026 — Training-question inventory
 
 Created a private300-family/900-view inventory with separate question/exercise counts, batch comparisons and source links.242option-based/58numeric; difficulty300unrated. No training. [Aggregate inventory report](research/QUESTION_INVENTORY_2026_10_18.md).
 
-
 ## 19 October 2026 — Review Batch18–21
 
 48 families reviewed: 16 provisionally supported,32 held. 252/300 have review evidence; 48 remain. No training or weights changed. [Aggregate report](research/REVIEW_GROUP05_2026_10_19.md).
-
 
 ## 19 October 2026 — Review Batch22–25
 
 48 families reviewed: 10 provisionally supported, 38 held. 300/300 have review dispositions; repairs and release checks remain. No training or weights changed. [Aggregate report](research/REVIEW_GROUP06_2026_10_19.md).
 
-
 ## 19 October 2026 — First teaching-repair batch
 
 12 families retained and 36 exercises rebuilt;11 completed repair checks and 1 residual source-clearance issue.83 target-repair families remain unbuilt. No training. [Report](research/TEACHING_REPAIR_BATCH01_2026_10_19.md).
-
 
 ## 19 October 2026 — All teaching repairs staged
 

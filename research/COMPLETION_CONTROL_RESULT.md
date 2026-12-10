@@ -24,7 +24,7 @@ The second diagnostic pre-filled the assistant response with `FINAL_ANSWER:` and
 
 ![Raw versus completion-controlled strict answers](../charts/completion_control_pilot24.png)
 
-The 4B recoveries were the osmotic-pressure numeric answer and a sheet-field option. The 9B recoveries were named-reaction matching, coaxial flux, a logic circuit and a sheet-field option. Coordinator review found the preceding drafts clearly supported three of the six recoveries and partially supported the other three; none was an unsupported lucky answer. Independent expert review remains pending.
+The 4B recoveries were the osmotic-pressure numeric answer and a sheet-field option. The 9B recoveries were named-reaction matching, coaxial flux, a logic circuit and a sheet-field option. Review of the drafts found the preceding drafts clearly supported three of the six recoveries and partially supported the other three; none was an unsupported lucky answer. Independent expert review remains pending.
 
 ## Interpretation
 
@@ -36,7 +36,7 @@ The serializer also produced wrong, confidently formatted choices on unresolved 
 2. **verify:** targeted checks tied to a claimed result, with explicit uncertainty;
 3. **commit:** grammar-constrained answer serialization that cannot restart the solution.
 
-The next model-selection comparison should use this state machine for both4B and9B. First run the serializer path on all24 only as a trigger policy test and finish coordinator procedure review. Then add bounded subgoal/branch checks for the remaining wrong drafts, especially Chemistry Advanced. Do not train the serializer behavior into the model until we know which failures are reasoning versus state control.
+The next model-selection comparison should use this state machine for both4B and9B. First run the serializer path on all24 only as a trigger policy test and finish review of the working. Then add bounded subgoal/branch checks for the remaining wrong drafts, especially Chemistry Advanced. Do not train the serializer behavior into the model until we know which failures are reasoning versus state control.
 
 ## Decision
 

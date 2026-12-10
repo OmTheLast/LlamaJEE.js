@@ -27,7 +27,7 @@ This repository exists to show the actual progression, including regressions. **
 | [Original local 9B lab](local_lab/README.md) | Pinned unchanged Qwen3.5-9B MLX or three experimental adapters; inference runs on a compatible Apple Silicon Mac | Streams output and saves attempts under local, Git-ignored `local_lab/runs/`. These attempts are not published. |
 | [Transformers.js browser demo](web/README.md) | Separate unchanged Qwen3.5-0.8B ONNX; inference runs in a WebGPU browser | Shows working and narrow format/calculation checks in the page. It does not use the 9B LoRA weights or upload questions to this GitHub repository. |
 
-The original lab is a format-checking exploratory interface, not yet a full calculator/verification harness. To run it from a clone, follow [its setup guide](local_lab/README.md). Its earlier development-workspace attempts remain in that private workspace; this repository offers the same local history feature for new attempts. The browser source and built GitHub Pages assets are both included.
+The original lab is a format-checking exploratory interface, not yet a full calculator/verification harness. To run it from a clone, follow [its setup guide](local_lab/README.md). The lab saves new attempts locally. The browser source and built GitHub Pages assets are both included.
 
 ## Progress graphs
 
@@ -45,14 +45,13 @@ The [completed small-model comparison](research/SMALL_MODEL_SELECTION_RESULT.md)
 
 The [9B portability experiment](research/EXPORT09B01_STAGE_B_RESULT.md) successfully mapped an MLX adapter to PEFT and verified native text/image behavior. It then stopped honestly: current public Qwen3.5 tooling can run community ONNX builds but does not expose a reproducible exporter for our trained weights. No 9B browser model is claimed. The representation converter is retained in [`conversion_lab/`](conversion_lab/README.md).
 
-
 The first unchanged-model screen and matched 24-question development pilot are now complete. [Qwen3.5-4B remains a conditional survivor](research/SMALL_MODEL_SELECTION_RESULT.md): it scored 13/24 against the unchanged 9B control's 15/24, but failed Chemistry Advanced and completion gates. LFM2.5-VL-3B and Qwen3-VL-4B-Thinking failed the six-item screen; Gemma3n E4B remains access-gated.
 
 A follow-up [completion-control experiment](research/COMPLETION_CONTROL_RESULT.md) showed why the raw scores understate usable work. Another natural-language request for a short final failed. A forced answer serializer plus deterministic format normalization recovered supported answers without changing weights, producing provisional trigger-only effective scores of 15/24 for 4B and 19/24 for 9B. This is a harness gain on reused development data, not training or benchmark evidence. It motivates separate solve, verify and commit states before the next adapter run.
 
-The 4B program is now explicitly [locked behind no-regression gates](research/TRAINING_SAFETY_GATES_V1.md). The unchanged base remains immutable; experimental adapters cannot replace it unless they preserve every canary, avoid cell/procedure/output regressions, improve on development under a frozen rule and then pass a fresh 120-family confirmation plus export parity. No 4B optimizer update has been authorized.
+The 4B program is now explicitly [locked behind no-regression gates](research/TRAINING_SAFETY_GATES_V1.md). The unchanged base remains immutable; experimental adapters cannot replace it unless they preserve every canary, avoid cell/procedure/output regressions, improve on development under a frozen rule and then pass a fresh 120-family confirmation plus export parity. The 4B training run had yet to start.
 
-The first [solve→verify→commit diagnostic](research/VERIFICATION_DIAGNOSTICS_RESULT.md) found a useful boundary. Atomic one-claim calls produced 24/24 parseable, uncapped checks across unchanged 4B and 9B, but only 1/12 and 3/12 decisive chemistry facts were coordinator-correct on three deliberately difficult reused questions. Atomic checking is therefore a stopping/format primitive, not a correctness oracle. The [harness contract](research/HARNESS_STATE_MACHINE_V1.md) now keeps independent checks separate from the solver answer and routes unresolved science to abstention or trusted evidence.
+The first [solve→verify→commit diagnostic](research/VERIFICATION_DIAGNOSTICS_RESULT.md) found a useful boundary. Atomic one-claim calls produced 24/24 parseable, uncapped checks across unchanged 4B and 9B, but only 1/12 and 3/12 decisive chemistry facts were rated correct in the internal review on three deliberately difficult reused questions. Atomic checking is therefore a stopping/format primitive, not a correctness oracle. The [harness contract](research/HARNESS_STATE_MACHINE_V1.md) now keeps independent checks separate from the solver answer and routes unresolved science to abstention or trusted evidence.
 
 The [4B curriculum candidate](research/CURRICULUM_300_FAMILY_MILESTONE.md) has now reached its planned scale: 300 independent balanced families produce 900 linked atomic-check, method-composition and solve/commit views. All 20 expansion batches were closed separately and the aggregate image/hash/split/target/processor audit passed twice identically. Seven unusable or non-unique source records were rejected and replaced in the same exam cell. No 4B optimizer update has run; private questions and answers are excluded. Risk-based review coverage and a separately frozen release remain required before training. The earlier [60-family tranche](research/FIRST_4B_CURRICULUM_TRANCHE.md) remains as the first auditable milestone.
 
@@ -60,7 +59,7 @@ The [first risk-based review batch](research/EXPERT_REVIEW_BATCH01.md) found one
 
 ## Development history
 
-All rows below used the same **12-question Validation01 development slice** with the same inference settings: seed 0, temperature 0, 4,096 output-token cap and 240-second deadline. It was used to inspect and select checkpoints; repeated use makes it unsuitable as independent evidence of general JEE performance. Procedure points are coordinator ratings (valid=2, partial=1, invalid=0), not external expert certification. A cap is an output stopped by the 4,096-token budget. Scores are strict final answers.
+All rows below used the same **12-question Validation01 development slice** with the same inference settings: seed 0, temperature 0, 4,096 output-token cap and 240-second deadline. It was used to inspect and select checkpoints; repeated use makes it unsuitable as independent evidence of general JEE performance. Procedure points are internal ratings (valid=2, partial=1, invalid=0), not external expert certification. A cap is an output stopped by the 4,096-token budget. Scores are strict final answers.
 
 | Condition | Training exposure | Strict answers | Procedure points | Token caps |
 |---|---|---:|---:|---:|

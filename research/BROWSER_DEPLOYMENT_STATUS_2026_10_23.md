@@ -6,11 +6,11 @@
 
 **Later export update:** A custom 9B text browser prototype now runs successfully; the image-answer comparison fails. See [the new measured result](EXPORT09B02_BROWSER_PROTOTYPE.md). Earlier exporter-blocker notes below describe the previous state. Public 9B deployment is still unfinished.
 
-**Path correction, 23 October 2026:** The user clarified that the canonical destination is **https://ompatnaik.com/llamajee/**, a subdirectory of the main website. The subdomain entries below are historical. The static build is copied into the portfolio repository’s `llamajee/` directory; its root CNAME and other pages are preserved. Model availability is unchanged.
+The solver now runs at [ompatnaik.com/llamajee/](https://ompatnaik.com/llamajee/). Its static files live in the main site’s `llamajee/` directory. Moving the files left the other pages, root CNAME and available models unchanged.
 
-**Domain correction, 23 October 2026:** The project address is now https://llamajee.ompatnaik.com/, matching the LlamaJEE.js repository name. Cloudflare DNS and GitHub Pages have been updated. References to the former `jee` hostname below describe the earlier deployment checks; they are preserved as history. The new hostname has an approved certificate, HTTPS enforcement is enabled, and the page returned HTTP 200 over verified HTTPS and rendered in Chrome. No new model generation was tested; trained 9B browser execution remains incomplete.
+The earlier deployment at `llamajee.ompatnaik.com` used Cloudflare DNS and GitHub Pages. HTTPS returned HTTP 200 and the page rendered in Chrome. That check covered page delivery only. The trained 9B model was still being converted.
 
-The requested destination is https://jee.ompatnaik.com/. The site is static: the visitor downloads model files and computes answers on their own device. There is no inference API, API key, localhost dependency, or question-upload endpoint. Hosting and model-file downloads still use the internet.
+The original deployment used `jee.ompatnaik.com`. The browser downloads the model files and computes answers on the device. It needs internet access for the page and downloads. Questions stay on the device.
 
 ## What can run today
 
@@ -36,7 +36,7 @@ Changing the domain does not resolve this model-format problem. We have not expo
 3. Compare native and browser results on fixed synthetic text/image fixtures; record numerical differences, completion and peak memory.
 4. Publish the verified browser weights and add the model selector only after that path works. Measure device support; do not promise a 9B model fits phones merely because the page loads there.
 
-Existing local harnesses remain as historical development tools, but are not the requested public runtime. A hosted inference service or a tunnel to a Mac would violate the browser-only requirement and is not used.
+The public solver runs in the browser. The local Mac lab remains available for development.
 
 ## Domain and page verification
 

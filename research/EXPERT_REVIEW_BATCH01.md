@@ -39,9 +39,9 @@ Private questions, images, answers, derivations and reviewer transcripts are exc
 
 The review workflow itself exposed four controls we now require:
 
-1. **A parsed JSON object is insufficient.** One reviewer used wrong JSON value types. Its first file was preserved, and a reviewer-issued schema-correct version was validated independently.
+1. **Check field types.** One response parsed as JSON but used the wrong types. A second validation checked the corrected record.
 2. **Scientific answers and printed response labels are separate fields.** Nested multiple-choice questions can have statement letters inside a numbered outer choice.
-3. **Local reviewer concurrency is unsafe.** One parallel call hit the OpenCode database lock; the failed attempt was retained and the runner now defaults to one worker.
+3. **Run reviews sequentially.** Concurrent writes triggered a database lock. The runner now uses one worker by default.
 4. **A frozen review batch must remain immutable.** Recomputing risk scores after a correction briefly changed which items would be selected. The original batch hash was restored, and the builder now validates and preserves completed batch inputs.
 
 ## Next gate
@@ -51,4 +51,4 @@ The review workflow itself exposed four controls we now require:
 3. Continue high and medium risk reviews in immutable batches, holding every transcription, scientific, convention or option-mapping discrepancy.
 4. Freeze a separately hashed training release only after human/discrepancy adjudication.
 
-The unchanged 4B base remains the fallback. Model-review agreement alone cannot authorize training data.
+The unchanged 4B base remains the fallback. Agreement between automated reviews alone is insufficient for release.

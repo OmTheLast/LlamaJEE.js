@@ -55,7 +55,7 @@ Moving from30 to60 families was a valid controlled test and failed to improve ag
 
 ### 8. Source and target reliability limited the learning signal
 
-We found mismatched archived keys, source-crop issues, implicit assumptions, diagram-reading failures and physics/chemistry sign-convention nuances. A correct model response can be marked wrong by a bad reference; a wrong worked target can directly teach an error. Coordinator/model review is useful triage, but high-risk records still need source verification, independent derivation and subject review.
+We found mismatched archived keys, source-crop issues, implicit assumptions, diagram-reading failures and physics/chemistry sign-convention nuances. A correct model response can be marked wrong by a bad reference; a wrong worked target can directly teach an error. Automated review is useful triage, but high-risk records still need source verification, independent derivation and subject review.
 
 ### 9. Correctness, procedure and delivery are different axes
 
