@@ -4,6 +4,7 @@
 
 | Test | Correct answers | What changed |
 |---|---|---|
+| [Four ways to read a question](research/READER_COMPARISON_2026_12_12.md) · 12 Dec | 19, 14, 11, 21 of 24 | Direct images scored 19. Transcribing first scored 14 with Qwen and 11 with LFM3-VL. Prepared text scored 21. |
 | [Reserved Mac images](research/CONFIRMATION120_NATIVE_2026_12_03.md) · 3 Dec | 66 → 77 of 120 | Step 30 gained 16 answers and lost five. Correct answers with sufficient working rose from 59 to 68. Total working points fell from 188 to 187 out of 240. |
 | [Fresh Chrome text](research/FRESH_BROWSER_COMPARISON_2026_11_22.md) · 22 Nov | 12 → 10 of 24 | Step 30 gained none and lost two. Correct answers with sufficient working fell from nine to eight. |
 | [More training](research/QWEN4B_TWO_RECIPES_STEP60_2026_11_08.md) · 8 Nov | 19 → 18 of 24 | The mixed model lost one answer from step 30 to 60. The solution-only model stayed at 17. |

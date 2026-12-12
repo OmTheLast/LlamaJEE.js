@@ -1,0 +1,416 @@
+{
+  "date": "2026-12-12",
+  "scope": "24 reused development questions, native MLX. All four routes used the same Qwen3.5-4B original mixed step 30 H0 solver.",
+  "settings": {
+    "draft_tokens": 4096,
+    "submission_tokens_if_capped": 96,
+    "reader_tokens": 1024,
+    "greedy": true,
+    "thinking": false,
+    "qwen_base_revision": "0e7ffd5c629ef7719d4cbc04069232580bfa9d9c",
+    "adapter_sha256": "242e26eb3d61d28983be4cd86fa136cc479fcf86a41e633b2875521523f171cb",
+    "second_reader": "LiquidAI/LFM3-VL-2B-MLX-4bit",
+    "second_reader_revision": "d0d7edaf1b462161720898e46687c6fdaae6caee"
+  },
+  "routes": {
+    "A": "Direct image",
+    "B": "Qwen reads first",
+    "C": "LFM3-VL reads first",
+    "D": "Checked text"
+  },
+  "counts": {
+    "questions": 24,
+    "read_calls": 48,
+    "drafts": 96,
+    "submission_calls": 45,
+    "training_updates": 0
+  },
+  "definitions": {
+    "first_correct": "Correct final response before any extra submission.",
+    "correct": "Correct final response under H0.",
+    "supported": "Correct H0 final response and sufficient original-question working in the first draft.",
+    "valid": "Accepted answer format only.",
+    "reader_pass": "All material information preserved, including choices and diagrams. Only scored for B and C.",
+    "loop": "At least three repeats without mathematical progress in the draft.",
+    "points": "Total working points on a 0 to 2 scale per question.",
+    "paired": "Change from the first letter to the second. Counts compare the same 24 questions.",
+    "timing": "Native per-question generation, including reading and recovery where used. Excludes model startup. Load varied.",
+    "review": "Masked automated judgments for working and reading fidelity. Individual uncertainty flags can concern partial credit or repetition."
+  },
+  "conditions": {
+    "A": {
+      "questions": 24,
+      "correct": 19,
+      "first_correct": 13,
+      "valid": 23,
+      "capped": 11,
+      "terminal_cap": 0,
+      "sufficient": 14,
+      "supported": 14,
+      "points": 36,
+      "loop": 11,
+      "uncertain": 5,
+      "generated": 67687,
+      "prompt_tokens": 75137,
+      "reader_tokens": 0,
+      "solve_tokens": 67594,
+      "submit_tokens": 93,
+      "recovered_correct": 6,
+      "reader_pass": null,
+      "correct_faithful": null,
+      "correct_after_misread": null,
+      "peak_mlx_bytes": 4335124136,
+      "total_seconds": 1316.01,
+      "reader_seconds": 0,
+      "solve_seconds": 1233.421,
+      "submission_seconds": 82.589,
+      "median_seconds": 54.53,
+      "mean_seconds": 54.83,
+      "subject": {
+        "chemistry": {
+          "n": 8,
+          "correct": 7,
+          "supported": 4
+        },
+        "mathematics": {
+          "n": 8,
+          "correct": 6,
+          "supported": 6
+        },
+        "physics": {
+          "n": 8,
+          "correct": 6,
+          "supported": 4
+        }
+      },
+      "exam": {
+        "advanced": {
+          "n": 12,
+          "correct": 8,
+          "supported": 5
+        },
+        "main": {
+          "n": 12,
+          "correct": 11,
+          "supported": 9
+        }
+      },
+      "response_type": {
+        "multi_select": {
+          "n": 2,
+          "correct": 0,
+          "supported": 0
+        },
+        "numeric": {
+          "n": 4,
+          "correct": 4,
+          "supported": 4
+        },
+        "single_select": {
+          "n": 18,
+          "correct": 15,
+          "supported": 10
+        }
+      }
+    },
+    "B": {
+      "questions": 24,
+      "correct": 14,
+      "first_correct": 11,
+      "valid": 22,
+      "capped": 10,
+      "terminal_cap": 0,
+      "sufficient": 12,
+      "supported": 11,
+      "points": 34,
+      "loop": 9,
+      "uncertain": 3,
+      "generated": 67119,
+      "prompt_tokens": 73996,
+      "reader_tokens": 4476,
+      "solve_tokens": 62558,
+      "submit_tokens": 85,
+      "recovered_correct": 3,
+      "reader_pass": 18,
+      "correct_faithful": 13,
+      "correct_after_misread": 1,
+      "peak_mlx_bytes": 4308103096,
+      "total_seconds": 1277.422,
+      "reader_seconds": 51.412,
+      "solve_seconds": 1149.031,
+      "submission_seconds": 76.979,
+      "median_seconds": 39.24,
+      "mean_seconds": 53.23,
+      "subject": {
+        "chemistry": {
+          "n": 8,
+          "correct": 4,
+          "supported": 4
+        },
+        "mathematics": {
+          "n": 8,
+          "correct": 6,
+          "supported": 4
+        },
+        "physics": {
+          "n": 8,
+          "correct": 4,
+          "supported": 3
+        }
+      },
+      "exam": {
+        "advanced": {
+          "n": 12,
+          "correct": 5,
+          "supported": 4
+        },
+        "main": {
+          "n": 12,
+          "correct": 9,
+          "supported": 7
+        }
+      },
+      "response_type": {
+        "multi_select": {
+          "n": 2,
+          "correct": 0,
+          "supported": 0
+        },
+        "numeric": {
+          "n": 4,
+          "correct": 4,
+          "supported": 4
+        },
+        "single_select": {
+          "n": 18,
+          "correct": 10,
+          "supported": 7
+        }
+      }
+    },
+    "C": {
+      "questions": 24,
+      "correct": 11,
+      "first_correct": 8,
+      "valid": 22,
+      "capped": 13,
+      "terminal_cap": 0,
+      "sufficient": 6,
+      "supported": 5,
+      "points": 25,
+      "loop": 15,
+      "uncertain": 3,
+      "generated": 73950,
+      "prompt_tokens": 87474,
+      "reader_tokens": 4449,
+      "solve_tokens": 69417,
+      "submit_tokens": 84,
+      "recovered_correct": 3,
+      "reader_pass": 8,
+      "correct_faithful": 5,
+      "correct_after_misread": 6,
+      "peak_mlx_bytes": 4301774488,
+      "total_seconds": 1386.663,
+      "reader_seconds": 25.422,
+      "solve_seconds": 1275.376,
+      "submission_seconds": 85.866,
+      "median_seconds": 45.1,
+      "mean_seconds": 57.78,
+      "subject": {
+        "chemistry": {
+          "n": 8,
+          "correct": 3,
+          "supported": 1
+        },
+        "mathematics": {
+          "n": 8,
+          "correct": 4,
+          "supported": 3
+        },
+        "physics": {
+          "n": 8,
+          "correct": 4,
+          "supported": 1
+        }
+      },
+      "exam": {
+        "advanced": {
+          "n": 12,
+          "correct": 3,
+          "supported": 2
+        },
+        "main": {
+          "n": 12,
+          "correct": 8,
+          "supported": 3
+        }
+      },
+      "response_type": {
+        "multi_select": {
+          "n": 2,
+          "correct": 0,
+          "supported": 0
+        },
+        "numeric": {
+          "n": 4,
+          "correct": 0,
+          "supported": 0
+        },
+        "single_select": {
+          "n": 18,
+          "correct": 11,
+          "supported": 5
+        }
+      }
+    },
+    "D": {
+      "questions": 24,
+      "correct": 21,
+      "first_correct": 13,
+      "valid": 24,
+      "capped": 11,
+      "terminal_cap": 0,
+      "sufficient": 19,
+      "supported": 19,
+      "points": 43,
+      "loop": 7,
+      "uncertain": 5,
+      "generated": 64672,
+      "prompt_tokens": 58857,
+      "reader_tokens": 0,
+      "solve_tokens": 64596,
+      "submit_tokens": 76,
+      "recovered_correct": 8,
+      "reader_pass": null,
+      "correct_faithful": null,
+      "correct_after_misread": null,
+      "peak_mlx_bytes": 4300856984,
+      "total_seconds": 1291.519,
+      "reader_seconds": 0,
+      "solve_seconds": 1207.817,
+      "submission_seconds": 83.702,
+      "median_seconds": 41.09,
+      "mean_seconds": 53.81,
+      "subject": {
+        "chemistry": {
+          "n": 8,
+          "correct": 7,
+          "supported": 6
+        },
+        "mathematics": {
+          "n": 8,
+          "correct": 6,
+          "supported": 6
+        },
+        "physics": {
+          "n": 8,
+          "correct": 8,
+          "supported": 7
+        }
+      },
+      "exam": {
+        "advanced": {
+          "n": 12,
+          "correct": 9,
+          "supported": 8
+        },
+        "main": {
+          "n": 12,
+          "correct": 12,
+          "supported": 11
+        }
+      },
+      "response_type": {
+        "multi_select": {
+          "n": 2,
+          "correct": 1,
+          "supported": 1
+        },
+        "numeric": {
+          "n": 4,
+          "correct": 4,
+          "supported": 4
+        },
+        "single_select": {
+          "n": 18,
+          "correct": 16,
+          "supported": 14
+        }
+      }
+    }
+  },
+  "paired": {
+    "A-B": {
+      "correct": {
+        "gained": 2,
+        "lost": 7,
+        "unchanged": 15
+      },
+      "supported": {
+        "gained": 0,
+        "lost": 3,
+        "unchanged": 21
+      }
+    },
+    "A-C": {
+      "correct": {
+        "gained": 1,
+        "lost": 9,
+        "unchanged": 14
+      },
+      "supported": {
+        "gained": 1,
+        "lost": 10,
+        "unchanged": 13
+      }
+    },
+    "A-D": {
+      "correct": {
+        "gained": 3,
+        "lost": 1,
+        "unchanged": 20
+      },
+      "supported": {
+        "gained": 7,
+        "lost": 2,
+        "unchanged": 15
+      }
+    },
+    "B-C": {
+      "correct": {
+        "gained": 4,
+        "lost": 7,
+        "unchanged": 13
+      },
+      "supported": {
+        "gained": 3,
+        "lost": 9,
+        "unchanged": 12
+      }
+    },
+    "B-D": {
+      "correct": {
+        "gained": 8,
+        "lost": 1,
+        "unchanged": 15
+      },
+      "supported": {
+        "gained": 8,
+        "lost": 0,
+        "unchanged": 16
+      }
+    },
+    "C-D": {
+      "correct": {
+        "gained": 11,
+        "lost": 1,
+        "unchanged": 12
+      },
+      "supported": {
+        "gained": 15,
+        "lost": 1,
+        "unchanged": 8
+      }
+    }
+  }
+}
