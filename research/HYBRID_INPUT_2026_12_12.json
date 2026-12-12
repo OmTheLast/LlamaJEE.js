@@ -1,0 +1,140 @@
+{
+  "date": "2026-12-12",
+  "scope": "24 reused JEE development items in native MLX",
+  "model": "Qwen3.5-4B 4-bit mixed step 30",
+  "decoder": "H0 greedy. At most 4096 draft tokens plus 96 for a separate submission only after reaching the draft limit.",
+  "inputs": "Same source image. The hybrid also saw the unedited prior Qwen transcription and an instruction to resolve conflicts using the image.",
+  "prior_control": "READER_COMPARISON_2026_12_12.json",
+  "new_solve_calls": 24,
+  "new_recovery_calls": 10,
+  "training_updates": 0,
+  "definitions": {
+    "first": "Correct before recovery",
+    "correct": "Final correct",
+    "h0": "Separate submissions",
+    "valid": "Accepted format",
+    "supported": "Correct with sufficient working on masked re-review",
+    "working": "Working points out of 48",
+    "loop": "Drafts with three or more occurrences without progress",
+    "uncertain": "Flags on review judgments",
+    "tokens": "Solver output tokens",
+    "inputs": "Solver input tokens",
+    "subject": "Correct out of eight per subject"
+  },
+  "prior_image_supported": 14,
+  "prior_image_loops": 11,
+  "review": "Working and repetition were assessed again with input labels masked. The earlier image grades remain unchanged in the previous report. One borderline control accounts for the change in supported answers.",
+  "routes": {
+    "image": {
+      "correct": 19,
+      "first": 13,
+      "supported": 13,
+      "h0": 11,
+      "valid": 23,
+      "tokens": 67687,
+      "inputs": 75137,
+      "working": 36,
+      "loop": 14,
+      "uncertain": 4,
+      "questions": 24,
+      "correct_on_submit": 6,
+      "peak_solver_mlx_bytes": 4335124136,
+      "support_with_uncertainty": 1,
+      "subject": {
+        "chemistry": 7,
+        "mathematics": 6,
+        "physics": 6
+      }
+    },
+    "image_with_transcript": {
+      "correct": 17,
+      "first": 13,
+      "supported": 14,
+      "h0": 10,
+      "valid": 22,
+      "tokens": 62470,
+      "inputs": 77934,
+      "working": 38,
+      "loop": 10,
+      "uncertain": 4,
+      "questions": 24,
+      "correct_on_submit": 4,
+      "peak_solver_mlx_bytes": 4373094056,
+      "support_with_uncertainty": 1,
+      "subject": {
+        "chemistry": 7,
+        "mathematics": 5,
+        "physics": 5
+      }
+    }
+  },
+  "paired": {
+    "correct": {
+      "all": {
+        "questions": 24,
+        "image": 19,
+        "hybrid": 17,
+        "gained": 3,
+        "lost": 5
+      },
+      "flawed_read": {
+        "questions": 6,
+        "image": 4,
+        "hybrid": 3,
+        "gained": 1,
+        "lost": 2
+      },
+      "diagram_subset_of_flawed_read": {
+        "questions": 5,
+        "image": 3,
+        "hybrid": 2,
+        "gained": 1,
+        "lost": 2
+      },
+      "faithful_read": {
+        "questions": 18,
+        "image": 15,
+        "hybrid": 14,
+        "gained": 2,
+        "lost": 3
+      }
+    },
+    "supported": {
+      "all": {
+        "questions": 24,
+        "image": 13,
+        "hybrid": 14,
+        "gained": 3,
+        "lost": 2
+      },
+      "flawed_read": {
+        "questions": 6,
+        "image": 1,
+        "hybrid": 1,
+        "gained": 0,
+        "lost": 0
+      },
+      "diagram_subset_of_flawed_read": {
+        "questions": 5,
+        "image": 0,
+        "hybrid": 0,
+        "gained": 0,
+        "lost": 0
+      },
+      "faithful_read": {
+        "questions": 18,
+        "image": 12,
+        "hybrid": 13,
+        "gained": 3,
+        "lost": 2
+      }
+    }
+  },
+  "reader_cost": {
+    "reused_readings": 24,
+    "input_tokens": 17967,
+    "output_tokens": 4476,
+    "seconds_from_prior_run": 51.41
+  },
+  "timing_note": "Solver totals exclude reading. Reusing saved transcriptions avoided 24 new reading calls. Timing across runs depends on machine load."
+}
