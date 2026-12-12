@@ -10,6 +10,8 @@
 | [Training exercises](research/QWEN4B_SOLVE_ONLY_2026_11_08.md) · 8 Nov | 15 → 19 of 24 | On development images, mixed training beat the base by four. Training on full solutions alone scored 17. |
 | [Two models, same text](research/MATCHED_TEXT_2026_11_07.md) · 7 Nov | 21 vs 18 of 24 | Qwen 4B step 30 and LFM3-1.7B gave 19 and 11 correct answers with sufficient working. This compares models, so it cannot isolate the effect of training. |
 
+The [12 December review of all 43 step-30 misses](research/FIRST_ERRORS_2026_12_12.md) found 20 method errors and 12 misread questions. Repetition appeared in 31 misses and was the first clear breakdown in three.
+
 The [training inventory](research/ERRORS_AND_TRAINING_COVERAGE_2026_11_24.md) contained 120 problem families. Step 30 had seen 30. Seven of the 14 browser misses came from chapters covered in those 30 families. That overlap alone cannot explain the errors.
 
 ## Follow the experiments

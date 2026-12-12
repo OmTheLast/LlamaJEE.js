@@ -1,0 +1,230 @@
+{
+  "date": "2026-12-12",
+  "scope": "Original mixed step 30, native MLX 4-bit Qwen3.5-4B, H0, question images. Retrospective review of all 43 misses from 120 questions.",
+  "review": "Automated, with scoring outcomes visible. Labels describe the first consequential breakdown visible in each draft and submission. These are judgments, not demonstrated causes.",
+  "test": "CONFIRMATION120_NATIVE_2026_12_03.json",
+  "original_scores": {
+    "base": {
+      "correct": 66,
+      "repeats": 57,
+      "capped": 42,
+      "sufficient": 72,
+      "invalid": 29
+    },
+    "step30": {
+      "correct": 77,
+      "repeats": 46,
+      "capped": 34,
+      "sufficient": 72,
+      "invalid": 22
+    }
+  },
+  "classes": {
+    "method": "Concept or method",
+    "input": "Reading the question",
+    "execution": "Calculation or rule application",
+    "delivery": "Submitting a supported answer",
+    "repetition": "Repetition first",
+    "incomplete": "Unfinished work",
+    "uncertain": "Unclear"
+  },
+  "total": {
+    "misses": 43,
+    "repeated": 31,
+    "direct_limit": 25,
+    "invalid": 22,
+    "content_matched": 6,
+    "sufficient_working": 4,
+    "base_correct": 5,
+    "medium_confidence": 9
+  },
+  "primary": {
+    "method": 20,
+    "input": 12,
+    "execution": 4,
+    "delivery": 4,
+    "repetition": 3,
+    "incomplete": 0,
+    "uncertain": 0
+  },
+  "by_primary": {
+    "delivery": {
+      "misses": 4,
+      "repeated": 3,
+      "direct_limit": 2,
+      "invalid": 4,
+      "content_matched": 4,
+      "sufficient_working": 4,
+      "base_correct": 2,
+      "medium_confidence": 1
+    },
+    "execution": {
+      "misses": 4,
+      "repeated": 3,
+      "direct_limit": 3,
+      "invalid": 3,
+      "content_matched": 1,
+      "sufficient_working": 0,
+      "base_correct": 2,
+      "medium_confidence": 3
+    },
+    "input": {
+      "misses": 12,
+      "repeated": 7,
+      "direct_limit": 5,
+      "invalid": 2,
+      "content_matched": 0,
+      "sufficient_working": 0,
+      "base_correct": 0,
+      "medium_confidence": 0
+    },
+    "method": {
+      "misses": 20,
+      "repeated": 15,
+      "direct_limit": 12,
+      "invalid": 10,
+      "content_matched": 1,
+      "sufficient_working": 0,
+      "base_correct": 1,
+      "medium_confidence": 3
+    },
+    "repetition": {
+      "misses": 3,
+      "repeated": 3,
+      "direct_limit": 3,
+      "invalid": 3,
+      "content_matched": 0,
+      "sufficient_working": 0,
+      "base_correct": 0,
+      "medium_confidence": 2
+    }
+  },
+  "subject": {
+    "chemistry": {
+      "method": 10,
+      "input": 4,
+      "execution": 1,
+      "delivery": 0,
+      "repetition": 0,
+      "incomplete": 0,
+      "uncertain": 0
+    },
+    "mathematics": {
+      "method": 2,
+      "input": 4,
+      "execution": 1,
+      "delivery": 3,
+      "repetition": 2,
+      "incomplete": 0,
+      "uncertain": 0
+    },
+    "physics": {
+      "method": 8,
+      "input": 4,
+      "execution": 2,
+      "delivery": 1,
+      "repetition": 1,
+      "incomplete": 0,
+      "uncertain": 0
+    }
+  },
+  "exam": {
+    "advanced": {
+      "method": 13,
+      "input": 5,
+      "execution": 3,
+      "delivery": 3,
+      "repetition": 3,
+      "incomplete": 0,
+      "uncertain": 0
+    },
+    "main": {
+      "method": 7,
+      "input": 7,
+      "execution": 1,
+      "delivery": 1,
+      "repetition": 0,
+      "incomplete": 0,
+      "uncertain": 0
+    }
+  },
+  "format": {
+    "multi_select": {
+      "method": 9,
+      "input": 4,
+      "execution": 3,
+      "delivery": 2,
+      "repetition": 2,
+      "incomplete": 0,
+      "uncertain": 0
+    },
+    "numeric": {
+      "method": 3,
+      "input": 3,
+      "execution": 0,
+      "delivery": 1,
+      "repetition": 0,
+      "incomplete": 0,
+      "uncertain": 0
+    },
+    "single_select": {
+      "method": 8,
+      "input": 5,
+      "execution": 1,
+      "delivery": 1,
+      "repetition": 1,
+      "incomplete": 0,
+      "uncertain": 0
+    }
+  },
+  "confidence": {
+    "high": 34,
+    "medium": 9
+  },
+  "repetition_and_limit": 25,
+  "repeated_with_method_input_execution": 25,
+  "source_caveats": 1,
+  "medium_confidence_alternative": {
+    "method": 19,
+    "input": 13,
+    "delivery": 3,
+    "execution": 2,
+    "repetition": 3,
+    "incomplete": 3
+  },
+  "sensitivity": {
+    "cases_with_alternative": 13,
+    "description": "One category at a time, allowing any of the documented alternative labels. These bounds are not confidence intervals or forecasts. The medium-confidence scenario substitutes all medium-confidence alternatives at once.",
+    "range_by_category": {
+      "method": {
+        "min": 15,
+        "max": 23
+      },
+      "input": {
+        "min": 11,
+        "max": 14
+      },
+      "execution": {
+        "min": 1,
+        "max": 5
+      },
+      "delivery": {
+        "min": 2,
+        "max": 4
+      },
+      "repetition": {
+        "min": 1,
+        "max": 6
+      },
+      "incomplete": {
+        "min": 0,
+        "max": 3
+      },
+      "uncertain": {
+        "min": 0,
+        "max": 1
+      }
+    }
+  },
+  "limits": "The denominator for classifications is 43 misses. Flags overlap. The unchanged model was not assigned first-error labels. Neither browser performance nor gains from a change were measured."
+}
