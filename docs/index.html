@@ -21,8 +21,8 @@
   <meta name="description" content="Ask a JEE question and get step-by-step working from a model that runs entirely in your browser." />
   <title>LlamaJEE.js — JEE solver in your browser</title>
   <link rel="canonical" href="https://ompatnaik.com/llamajee/" />
-  <script type="module" crossorigin src="./assets/index-B0797VSC.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CFtQ_pEd.css">
+  <script type="module" crossorigin src="./assets/index-DR2yyPIQ.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Bya3htXh.css">
 </head>
 <body>
   <a class="skip-link" href="#question">Skip to question box</a>
@@ -63,14 +63,20 @@
           <h2 id="empty-title">What are we solving today?</h2>
           <p class="lede">Paste a physics, chemistry or maths question. The model works through it step by step on your own device.</p>
           <div id="examples" class="examples"></div>
+          <p id="examples-note" class="examples-note" hidden></p>
         </section>
         <div id="thread" class="thread" hidden></div>
       </div>
 
       <div class="dock">
         <div id="model-bar" class="model-bar" data-state="idle">
+          <div id="model-quick" class="model-quick" role="group" aria-label="Choose model size">
+            <button class="quick-choice" type="button" data-model="demo">Phone / Fast · 850 MB</button>
+            <button class="quick-choice" type="button" data-model="4b-step30">Laptop · 3.1 GB</button>
+            <button id="model-more" class="quick-more" type="button">Experiments…</button>
+          </div>
           <div class="model-bar-text">
-            <strong id="load-title">Load 4B · trained step 30</strong>
+            <strong id="load-title">Load Laptop · 4B (3.1 GB)</strong>
             <span id="load-size" class="load-size"></span>
             <span id="model-status" class="model-status" role="status" aria-live="polite">Checking browser support…</span>
           </div>
@@ -79,6 +85,7 @@
         </div>
         <form id="solve-form" class="composer">
           <div id="image-preview" class="image-preview" hidden></div>
+          <div id="hint-chips" class="hint-chips" aria-label="Active question hints" hidden></div>
           <label for="question" class="sr-only">Question</label>
           <textarea id="question" rows="1" maxlength="9000" placeholder="Paste a JEE question, including values and answer options…"></textarea>
           <div class="composer-row">
@@ -103,7 +110,19 @@
           <h3>Model</h3>
           <label for="model-choice">Choose a model</label>
           <select id="model-choice">
-            <option value="4b-step30" selected>4B · trained step 30</option><option value="4b-base">4B · unchanged base</option><option value="base">9B · unchanged base</option><option value="coverage16-step060">9B · 30 families · 16 layers · step 60</option><option value="data60-step060">9B · 60 families · 3 layers · step 60</option><option value="reliable01-step030">9B · 30 families · 3 layers · step 30</option><option value="reliable01-step060">9B · 30 families · 3 layers · step 60</option><option value="reliable01-step090">9B · 30 families · 3 layers · step 90</option><option value="demo">0.8B · separate demo</option>
+            <optgroup label="Recommended">
+              <option value="4b-step30" selected>Laptop · 4B (3.1 GB, trained)</option>
+              <option value="demo">Phone / Fast · 0.8B (850 MB)</option>
+            </optgroup>
+            <optgroup label="Experiments &amp; older checkpoints">
+              <option value="4b-base">4B · unchanged base (3.1 GB)</option>
+              <option value="base">9B · unchanged base (5.7 GB)</option>
+              <option value="coverage16-step060">9B · 30 families · 16 layers · step 60</option>
+              <option value="data60-step060">9B · 60 families · 3 layers · step 60</option>
+              <option value="reliable01-step030">9B · 30 families · 3 layers · step 30</option>
+              <option value="reliable01-step060">9B · 30 families · 3 layers · step 60</option>
+              <option value="reliable01-step090">9B · 30 families · 3 layers · step 90</option>
+            </optgroup>
           </select>
           <p class="settings-note"><strong id="model-label"></strong> <span id="model-detail"></span></p>
           <p id="download-size" class="settings-note"></p>

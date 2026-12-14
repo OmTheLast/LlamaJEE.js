@@ -7,11 +7,13 @@ import { buildSolverPrompt, checkRestAccelerationDisplacement, inspectSolution, 
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'llamajee.chats.v1';
+const MODEL_KEY = 'llamajee.model.v1';
 const MAX_SAVED_CHATS = 100;
+const DEFAULT_HINTS = { subject: 'auto', exam: 'unspecified', answerType: 'infer' };
 // Element IDs that always point at the newest model response (used by the browser smoke tests).
 const LIVE_IDS = ['solve-progress', 'solve-phase', 'solve-count', 'reading-progress', 'final-card', 'final-answer', 'format-checks', 'working-label', 'raw-output'];
 const EXAMPLES = [
-  { label: 'Physics · kinematics', text: 'A particle starts from rest and moves with a constant acceleration of 2 m/s². Find its displacement in the first 3 s.', subject: 'physics', exam: 'main', answerType: 'numeric' },
+  { label: 'Physics · kinematics', text: 'A particle starts from rest and moves with a constant acceleration of 2 m/s². Find its displacement in the first 3 s.', subject: 'physics', exam: 'main', answerType: 'numeric', hideForDemo: true },
   { label: 'Maths · equations', text: 'Find the number of real solutions of the equation x² − 5|x| + 6 = 0.', subject: 'mathematics', exam: 'main', answerType: 'numeric' },
   { label: 'Chemistry · pH', text: 'What is the pH of a 0.001 M aqueous HCl solution at 25 °C? Assume complete dissociation.', subject: 'chemistry', exam: 'main', answerType: 'numeric' },
 ];
@@ -38,7 +40,20 @@ let liveChatId = null;
 let hintIsError = false;
 let lastLockState = null;
 let previewMode = false;
+let sampleText = '';
+let sampleHintsActive = false;
 const fileProgress = new Map();
+
+function loadSavedModel() {
+  try {
+    const saved = localStorage.getItem(MODEL_KEY);
+    if (saved && [...$('model-choice').options].some((o) => o.value === saved)) $('model-choice').value = saved;
+  } catch { /* Ignore blocked storage. */ }
+}
+function saveModel() {
+  if (previewMode) return;
+  try { localStorage.setItem(MODEL_KEY, selection()); } catch { /* Preference lasts for this visit only. */ }
+}
 
 /* ---------- Saved chats ---------- */
 let chats = loadChats();
@@ -126,6 +141,7 @@ function refreshControls() {
   $('cancel-button').disabled = !solving;
   $('model-choice').disabled = modelLoading || solving || draining;
   $('harness-choice').disabled = modelLoading || solving || draining;
+  for (const btn of document.querySelectorAll('#model-quick .quick-choice')) btn.disabled = modelLoading || solving || draining;
   $('stop-button').disabled = !modelLoading && !solving && !modelReady;
   $('new-chat').disabled = solving;
   updateModelBar();
@@ -221,7 +237,7 @@ function assistantMessage(m) {
   progress.append(heading, bar);
 
   const finalCard = role(el('div', 'final-card'), 'final-card');
-  finalCard.append(el('span', '', 'Final answer'), role(el('strong'), 'final-answer'));
+  finalCard.append(role(el('span', '', 'Final answer'), 'final-label'), role(el('strong'), 'final-answer'));
   const checks = role(el('div', 'format-checks'), 'format-checks');
   const working = role(el('details', 'working'), 'working');
   working.open = true;
@@ -302,8 +318,15 @@ function paintAssistant(row, m) {
   const raw = m.raw || '';
   paintWorking(row, m);
   setWorking(row, Boolean(raw.trim()), m.workingLabel || 'Working');
-  part(row, 'final-card').hidden = !m.final;
-  part(row, 'final-answer').innerHTML = formatInline(m.final || '');
+  const finalCard = part(row, 'final-card');
+  const disagrees = Boolean(m.final && m.checkExpected);
+  finalCard.hidden = !m.final;
+  finalCard.classList.toggle('warn', disagrees);
+  const label = part(row, 'final-label');
+  if (label) label.textContent = disagrees ? 'Check disagrees' : 'Final answer';
+  part(row, 'final-answer').innerHTML = disagrees
+    ? `Model: ${formatInline(m.final)} · Check: ${formatInline(m.checkExpected)}`
+    : formatInline(m.final || '');
   renderChecks(part(row, 'format-checks'), m.notice, m.issues);
   const pending = m.state === 'pending';
   part(row, 'solve-progress').hidden = !pending;
@@ -342,9 +365,54 @@ function renderChat() {
   scroller.scrollTop = lastUser ? Math.max(0, lastUser.offsetTop - 12) : scroller.scrollHeight;
   scroller.style.scrollBehavior = '';
 }
+function resetHints() {
+  $('subject').value = DEFAULT_HINTS.subject;
+  $('exam').value = DEFAULT_HINTS.exam;
+  $('answer-type').value = DEFAULT_HINTS.answerType;
+  sampleHintsActive = false;
+  sampleText = '';
+  renderHintChips();
+}
+function renderHintChips() {
+  const box = $('hint-chips');
+  if (!box) return;
+  box.replaceChildren();
+  const active = [
+    { id: 'subject', def: DEFAULT_HINTS.subject },
+    { id: 'exam', def: DEFAULT_HINTS.exam },
+    { id: 'answer-type', def: DEFAULT_HINTS.answerType },
+  ].filter(({ id, def }) => $(id).value !== def);
+  if (!active.length) { box.hidden = true; return; }
+  box.hidden = false;
+  for (const { id, def } of active) {
+    const label = $(id).selectedOptions[0]?.textContent || $(id).value;
+    const chip = el('button', 'hint-chip');
+    chip.type = 'button';
+    chip.title = `Remove ${label} hint`;
+    chip.setAttribute('aria-label', `Remove ${label} hint`);
+    chip.append(document.createTextNode(label), el('span', 'hint-chip-x', '×'));
+    chip.addEventListener('click', () => {
+      $(id).value = def;
+      if (active.length === 1) { sampleHintsActive = false; sampleText = ''; }
+      renderHintChips();
+      $('question').focus();
+    });
+    box.append(chip);
+  }
+  if (active.length > 1) {
+    const clear = el('button', 'hint-reset', 'Reset hints');
+    clear.type = 'button';
+    clear.addEventListener('click', () => { resetHints(); $('question').focus(); });
+    box.append(clear);
+  }
+}
 function renderExamples() {
   const box = $('examples');
-  EXAMPLES.forEach((example, index) => {
+  const note = $('examples-note');
+  box.replaceChildren();
+  const isDemo = runtimeFor(selection()) === 'demo';
+  const visible = isDemo ? EXAMPLES.filter((example) => !example.hideForDemo) : EXAMPLES;
+  visible.forEach((example, index) => {
     const button = el('button', 'example');
     button.type = 'button';
     if (index === 0) button.id = 'example-button';
@@ -354,11 +422,18 @@ function renderExamples() {
       $('subject').value = example.subject;
       $('exam').value = example.exam;
       $('answer-type').value = example.answerType;
+      sampleText = example.text.trim();
+      sampleHintsActive = true;
+      renderHintChips();
       autosize(); composerHint(); refreshControls();
       $('question').focus();
     });
     box.append(button);
   });
+  if (note) {
+    note.hidden = !isDemo;
+    note.textContent = isDemo ? '0.8B is a fast preview — answers are less reliable than 4B, especially on multi-step physics.' : '';
+  }
 }
 
 /* ---------- Generation lifecycle ---------- */
@@ -491,13 +566,14 @@ function createWorker() {
       const check = inspectSolution(raw, currentAnswerType);
       const finalDisplay = displayFinalAnswer(check.final);
       const calculation = checkRestAccelerationDisplacement(currentQuestion, finalDisplay);
+      const checkExpected = calculation && !calculation.agrees ? `${calculation.expected} m` : '';
       const stopIssue = ['repetition', 'time_limit', 'length', 'cancelled', 'blocked'].includes(data.stopReason) ? [`Generation stopped: ${data.stopReason}. The answer may be incomplete.`] : [];
       const recoveryFormatIssue = data.harness?.routed && data.harness?.terminalText ? inspectRecoveryAnswer(data.harness.terminalText, currentAnswerType) : '';
       const issues = [...(recoveryFormatIssue ? [recoveryFormatIssue] : []), ...(data.warnings || []), ...stopIssue, ...check.issues, ...(calculation?.issue ? [calculation.issue] : [])];
       const needsReview = !check.formatComplete || issues.length > 0;
       state(needsReview ? 'Review needed' : 'Finished · unverified', needsReview ? 'error' : 'active');
       status(calculation?.issue ? 'A narrow independent browser calculation disagrees with the model. Inspect the working.' : `Completed. ${check.formatComplete ? 'The requested sections are present.' : 'Some requested sections are missing.'} Most mathematical steps remain unverified.`);
-      finishLive({ raw, final: check.final ? finalDisplay : '', issues, notice: '', stats, state: needsReview ? 'review' : 'done', workingLabel: 'Working' });
+      finishLive({ raw, final: check.final ? finalDisplay : '', checkExpected, issues, notice: '', stats, state: needsReview ? 'review' : 'done', workingLabel: 'Working' });
       refreshControls();
     }
     if (data.type === 'error') showError(data.message);
@@ -526,6 +602,11 @@ function describeModel() {
   $('attach-button').setAttribute('aria-disabled', String(textOnly));
   $('attach-button').title = textOnly ? '4B accepts text only. Choose a 9B or 0.8B model in Settings to attach an image.' : 'Attach a question image (PNG or JPEG, up to 10 MB)';
   if (textOnly && selectedFile) setImage(null);
+  for (const btn of document.querySelectorAll('#model-quick .quick-choice')) {
+    const active = btn.dataset.model === selection();
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  }
   updateModelBar();
 }
 function openSettings() {
@@ -550,14 +631,28 @@ function openSidebar() {
   $('new-chat').focus();
 }
 
-$('model-choice').addEventListener('change', () => {
+function onModelChanged() {
   const next = runtimeFor(selection());
   if (next !== $('model-choice').dataset.runtime) resetWorker();
   $('model-choice').dataset.runtime = next;
+  saveModel();
   describeModel();
+  renderExamples();
   status(modelReady ? 'Model selected. The next question uses this version; its model files stay loaded.' : 'Select “Download and load” to prepare this model.');
   refreshControls();
-});
+}
+$('model-choice').addEventListener('change', onModelChanged);
+for (const btn of document.querySelectorAll('#model-quick .quick-choice')) {
+  btn.addEventListener('click', () => {
+    if (modelLoading || solving || draining || btn.dataset.model === selection()) return;
+    $('model-choice').value = btn.dataset.model;
+    onModelChanged();
+  });
+}
+$('model-more')?.addEventListener('click', openSettings);
+for (const id of ['subject', 'exam', 'answer-type']) {
+  $(id).addEventListener('change', () => { sampleHintsActive = false; sampleText = ''; renderHintChips(); });
+}
 $('harness-choice').addEventListener('change', () => {
   const messages = {
     direct: 'One bounded response. Answers still need checking.',
@@ -658,8 +753,9 @@ async function send() {
   liveChatId = chat.id;
   saveChats();
 
-  // Reset the composer. The image URL stays alive for the message bubble.
+  // Reset the composer. Clear sample-applied hints so the next typed question starts clean.
   $('question').value = '';
+  if (sampleHintsActive) resetHints();
   autosize();
   selectedFile = null;
   previewUrl = null;
@@ -684,7 +780,10 @@ async function send() {
 }
 
 $('solve-form').addEventListener('submit', (event) => { event.preventDefault(); send(); });
-$('question').addEventListener('input', () => { autosize(); if (hintIsError) composerHint(); refreshControls(); });
+$('question').addEventListener('input', () => {
+  if (sampleHintsActive && $('question').value.trim() !== sampleText) resetHints();
+  autosize(); if (hintIsError) composerHint(); refreshControls();
+});
 $('question').addEventListener('keydown', (event) => {
   if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
     event.preventDefault();
@@ -756,10 +855,12 @@ if (import.meta.env.DEV && new URLSearchParams(location.search).has('preview')) 
 }
 
 /* ---------- Start ---------- */
+loadSavedModel();
 createWorker();
 $('model-choice').dataset.runtime = runtimeFor(selection());
 describeModel();
 renderExamples();
+renderHintChips();
 renderSidebar();
 renderChat();
 if (navigator.gpu) status('Browser graphics support detected.');
