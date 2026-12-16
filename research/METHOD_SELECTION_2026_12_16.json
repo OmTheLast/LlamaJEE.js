@@ -1,0 +1,304 @@
+{
+  "date": "2026-12-16",
+  "scope": "24 reused development questions, native MLX, four per subject and exam combination",
+  "model": "Qwen3.5-4B 4-bit mixed step 30",
+  "training_updates": 0,
+  "solves": 72,
+  "extra_submissions": 16,
+  "harness": "Greedy H0. Up to 4096 tokens plus 96 only when a draft reaches its limit.",
+  "method": "Each version received the same checked text and was told to name a method and show its first operation before solving. One had no hint, one had a neutral reminder, and one had a reviewed method name. All six orders appeared four times.",
+  "review": "Automated judgments with condition labels hidden. The first lines were rated before full drafts. A method can be applicable even when repeated from the hint. Unclear openings are reported separately.",
+  "definitions": {
+    "method": "Applicable approach in the opening",
+    "start": "Valid concrete first operation in the opening",
+    "unknown": "Unclear or missing evidence for the named measure",
+    "wrong": "Explicit error on the named measure",
+    "strong": "Sufficient working regardless of final submission",
+    "first": "Correct before recovery",
+    "correct": "Correct after recovery policy",
+    "supported": "Correct with sufficient working",
+    "valid": "Accepted answer format",
+    "h0": "Drafts at output limit triggering a second call",
+    "recovered": "Correct submissions after the limit",
+    "loop": "Three occurrences of a step or passage without progress",
+    "uncertain": "Flagged full draft grades, including loop uncertainty",
+    "working": "Total working points out of 48",
+    "tokens": "Total generated tokens",
+    "inputs": "Total input tokens",
+    "subject": "Correct out of eight per subject",
+    "exam": "Correct out of 12 per exam",
+    "correct_even_if_uncertain": "Supported cases with a review flag"
+  },
+  "timing_note": "Total elapsed seconds sum generation calls under variable machine load. They exclude model loading. No browser timings.",
+  "routes": {
+    "independent": {
+      "method": 24,
+      "start": 13,
+      "method_wrong": 0,
+      "method_unknown": 0,
+      "start_wrong": 5,
+      "start_unknown": 6,
+      "strong": 12,
+      "first": 10,
+      "correct": 12,
+      "supported": 9,
+      "valid": 20,
+      "h0": 5,
+      "recovered": 2,
+      "loop": 7,
+      "uncertain": 2,
+      "working": 36,
+      "tokens": 39306,
+      "inputs": 32049,
+      "questions": 24,
+      "elapsed_seconds": 1483.01,
+      "peak_mlx_bytes": 4300660360,
+      "median_output_tokens": 1100.0,
+      "subject": {
+        "chemistry": 5,
+        "mathematics": 2,
+        "physics": 5
+      },
+      "exam": {
+        "advanced": 7,
+        "main": 5
+      },
+      "correct_even_if_uncertain": 1
+    },
+    "neutral_reminder": {
+      "method": 24,
+      "start": 13,
+      "method_wrong": 0,
+      "method_unknown": 0,
+      "start_wrong": 3,
+      "start_unknown": 8,
+      "strong": 10,
+      "first": 11,
+      "correct": 13,
+      "supported": 7,
+      "valid": 20,
+      "h0": 7,
+      "recovered": 2,
+      "loop": 11,
+      "uncertain": 3,
+      "working": 34,
+      "tokens": 50987,
+      "inputs": 41430,
+      "questions": 24,
+      "elapsed_seconds": 2265.11,
+      "peak_mlx_bytes": 4300660360,
+      "median_output_tokens": 1951.0,
+      "subject": {
+        "chemistry": 7,
+        "mathematics": 2,
+        "physics": 4
+      },
+      "exam": {
+        "advanced": 6,
+        "main": 7
+      },
+      "correct_even_if_uncertain": 1
+    },
+    "named_method": {
+      "method": 22,
+      "start": 12,
+      "method_wrong": 0,
+      "method_unknown": 2,
+      "start_wrong": 7,
+      "start_unknown": 5,
+      "strong": 16,
+      "first": 13,
+      "correct": 14,
+      "supported": 12,
+      "valid": 20,
+      "h0": 4,
+      "recovered": 1,
+      "loop": 8,
+      "uncertain": 5,
+      "working": 40,
+      "tokens": 40383,
+      "inputs": 28003,
+      "questions": 24,
+      "elapsed_seconds": 1507.51,
+      "peak_mlx_bytes": 4300840584,
+      "median_output_tokens": 1286.5,
+      "subject": {
+        "chemistry": 5,
+        "mathematics": 4,
+        "physics": 5
+      },
+      "exam": {
+        "advanced": 8,
+        "main": 6
+      },
+      "correct_even_if_uncertain": 4
+    }
+  },
+  "paired": {
+    "neutral_reminder_to_named_method": {
+      "method": {
+        "gained": 0,
+        "lost": 2
+      },
+      "start": {
+        "gained": 4,
+        "lost": 5
+      },
+      "strong": {
+        "gained": 8,
+        "lost": 2
+      },
+      "first": {
+        "gained": 5,
+        "lost": 3
+      },
+      "correct": {
+        "gained": 4,
+        "lost": 3
+      },
+      "supported": {
+        "gained": 7,
+        "lost": 2
+      },
+      "loop": {
+        "gained": 4,
+        "lost": 7
+      },
+      "h0": {
+        "gained": 2,
+        "lost": 5
+      }
+    },
+    "independent_to_named_method": {
+      "method": {
+        "gained": 0,
+        "lost": 2
+      },
+      "start": {
+        "gained": 3,
+        "lost": 4
+      },
+      "strong": {
+        "gained": 6,
+        "lost": 2
+      },
+      "first": {
+        "gained": 6,
+        "lost": 3
+      },
+      "correct": {
+        "gained": 5,
+        "lost": 3
+      },
+      "supported": {
+        "gained": 5,
+        "lost": 2
+      },
+      "loop": {
+        "gained": 4,
+        "lost": 3
+      },
+      "h0": {
+        "gained": 2,
+        "lost": 3
+      }
+    },
+    "independent_to_neutral_reminder": {
+      "method": {
+        "gained": 0,
+        "lost": 0
+      },
+      "start": {
+        "gained": 1,
+        "lost": 1
+      },
+      "strong": {
+        "gained": 2,
+        "lost": 4
+      },
+      "first": {
+        "gained": 2,
+        "lost": 1
+      },
+      "correct": {
+        "gained": 2,
+        "lost": 1
+      },
+      "supported": {
+        "gained": 1,
+        "lost": 3
+      },
+      "loop": {
+        "gained": 6,
+        "lost": 2
+      },
+      "h0": {
+        "gained": 3,
+        "lost": 1
+      }
+    }
+  },
+  "incorrect_by_observed_stage": {
+    "independent": {
+      "invalid_start": 3,
+      "unclear_start": 2,
+      "sufficient_work": 3,
+      "valid_start_incomplete_or_incorrect_work": 4
+    },
+    "neutral_reminder": {
+      "invalid_start": 2,
+      "unclear_start": 1,
+      "valid_start_incomplete_or_incorrect_work": 5,
+      "sufficient_work": 3
+    },
+    "named_method": {
+      "unclear_method": 1,
+      "valid_start_incomplete_or_incorrect_work": 2,
+      "invalid_start": 3,
+      "sufficient_work": 4
+    }
+  },
+  "pairing": "Gained and lost count changes from the first version to the second. For loops and caps, gained means more occurrences.",
+  "earlier_plain_prompt": {
+    "correct": 21,
+    "supported": 19,
+    "valid": 24,
+    "points": 43,
+    "capped": 11,
+    "first_correct": 13,
+    "context": "Archived native checked-text condition. Separate trial and earlier working review."
+  },
+  "strict_supported": {
+    "independent": 9,
+    "neutral_reminder": 6,
+    "named_method": 8
+  },
+  "strict_rule": "Withhold working credit on disputed full grades. A repetition-only flag does not affect working.",
+  "submission_check": {
+    "independent": {
+      "invalid": 4,
+      "exact_value_match": 3,
+      "correct_value_and_full_work": 3,
+      "also_an_option_label": 1
+    },
+    "neutral_reminder": {
+      "invalid": 4,
+      "exact_value_match": 3,
+      "correct_value_and_full_work": 3,
+      "also_an_option_label": 1
+    },
+    "named_method": {
+      "invalid": 4,
+      "exact_value_match": 4,
+      "correct_value_and_full_work": 4,
+      "also_an_option_label": 1
+    }
+  },
+  "submission_note": "A numeric value can also be a printed option label. This secondary review did not change any scores.",
+  "named_over_reminder": {
+    "named_vs_neutral_gains": 4,
+    "gains_with_valid_neutral_method": 4,
+    "gains_with_improved_start": 1,
+    "gains_with_wrong_named_start": 2
+  }
+}
