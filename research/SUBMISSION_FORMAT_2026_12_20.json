@@ -1,0 +1,81 @@
+{
+  "date": "2026-12-20",
+  "policy": "single-decimal-v1",
+  "module_sha256": "63620ece01718da06769a0fda7cbe39c4b52f8dd93dcba63f946e4715eda040f",
+  "model": "Qwen3.5-4B mixed step 30",
+  "scope": "Replayed archived H0 submissions. The four native rows share 24 development items. The browser row uses 24 different development items.",
+  "new_model_calls": 0,
+  "training_updates": 0,
+  "chrome_node_agreements": 120,
+  "native_valid_before": 84,
+  "native_valid_after": 91,
+  "native_changed_questions": 3,
+  "native_changed_responses": 7,
+  "unresolved_label_collisions": 3,
+  "unresolved_label_fields": 2,
+  "browser_single_choice_count": 8,
+  "results": {
+    "plain_h0": {
+      "attempts": 24,
+      "before": 21,
+      "after": 21,
+      "before_supported": 19,
+      "after_supported": 19,
+      "changed": 0,
+      "gains": 0,
+      "losses": 0,
+      "changed_valid": 0
+    },
+    "independent": {
+      "attempts": 24,
+      "before": 12,
+      "after": 14,
+      "before_supported": 9,
+      "after_supported": 11,
+      "changed": 2,
+      "gains": 2,
+      "losses": 0,
+      "changed_valid": 0
+    },
+    "reminder": {
+      "attempts": 24,
+      "before": 13,
+      "after": 15,
+      "before_supported": 7,
+      "after_supported": 9,
+      "changed": 2,
+      "gains": 2,
+      "losses": 0,
+      "changed_valid": 0
+    },
+    "named": {
+      "attempts": 24,
+      "before": 14,
+      "after": 17,
+      "before_supported": 12,
+      "after_supported": 15,
+      "changed": 3,
+      "gains": 3,
+      "losses": 0,
+      "changed_valid": 0
+    },
+    "separate_browser": {
+      "attempts": 24,
+      "before": 10,
+      "after": 10,
+      "before_supported": 8,
+      "after_supported": 8,
+      "changed": 0,
+      "gains": 0,
+      "losses": 0,
+      "changed_valid": 0
+    }
+  },
+  "definitions": {
+    "before": "Correct under the original grading rules",
+    "after": "Correct after the format check",
+    "supported": "Correct with sufficient working by the existing review",
+    "changed_valid": "Previously valid responses edited by the check"
+  },
+  "limits": "Prior data and working reviews. No model updates, new benchmark sample or live deployment."
+}

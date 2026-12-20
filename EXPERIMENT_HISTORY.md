@@ -4,6 +4,7 @@
 
 | Test | Correct answers | What changed |
 |---|---|---|
+| [Answer format](research/SUBMISSION_FORMAT_2026_12_20.md) · 20 Dec | Plain 21 → 21 of 24 | Seven corrections across three repeated questions in the method test. No change on the separate browser set. |
 | [Choosing a method](research/METHOD_SELECTION_2026_12_16.md) · 16 Dec | 12, 13, 14 of 24 | Independent choice, a reminder and a named method all required an opening step. The earlier plain prompt scored 21 on the same texts. |
 | [Image with a transcript](research/HYBRID_INPUT_2026_12_12.md) · 12 Dec | 19 → 17 of 24 | Adding Qwen’s transcription to the original image fixed three misses and lost five correct answers. |
 | [Four ways to read a question](research/READER_COMPARISON_2026_12_12.md) · 12 Dec | 19, 14, 11, 21 of 24 | Direct images scored 19. Transcribing first scored 14 with Qwen and 11 with LFM3-VL. Prepared text scored 21. |
