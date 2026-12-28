@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:">
+<title>Vertical motion · LlamaJEE.js</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="motion.js"></script>
+<script defer src="viewer.js"></script>
+</head>
+<body>
+<header><div class="wrap">
+  <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#15223c"/><path d="M5 24Q15 -10 27 24" fill="none" stroke="#79dcd7" stroke-width="2.2"/><circle cx="21" cy="11.1" r="3.3" fill="#ffb574"/></svg>
+  <strong>LlamaJEE.js</strong><span>Physics lab</span><small>Runs offline</small>
+</div></header>
+<main class="wrap">
+  <h1>Vertical motion</h1>
+  <p class="intro">Follow each ball on the left. Its curve shows the same height over time.</p>
+  <div class="layout">
+    <section class="player" aria-label="Motion player">
+      <div class="legend" id="legend"></div>
+      <svg id="plot" role="img" aria-label="Vertical tracks and a height versus time graph. Dashed curves show future positions."></svg>
+      <div class="controls">
+        <button id="play">Play</button>
+        <button id="reset" aria-label="Return to start" title="Return to start">↺</button>
+        <input id="time" type="range" min="0" max="5" value="0" step="any" aria-label="Time in seconds">
+        <output id="clock" for="time"></output>
+        <select id="rate" aria-label="Playback speed"><option value=".25">¼×</option><option value=".5" selected>½×</option><option value="1">1×</option><option value="2">2×</option></select>
+      </div>
+    </section>
+    <section class="editor" aria-label="Equation editor">
+      <label for="preset">Example</label>
+      <select id="preset">
+        <option>Two launches, one second apart</option>
+        <option>Faster second launch</option>
+        <option>Drop from a balcony</option>
+        <option>Throw on the Moon</option>
+        <option disabled>Custom equations</option>
+      </select>
+      <label for="source">Height equations</label>
+      <textarea id="source" maxlength="65536" spellcheck="false" autocapitalize="off" rows="4"></textarea>
+      <p class="hint">Paste a solution with one or two lines like <code>y(t) = 20t - 5t²</code>. Use metres and seconds. Set a delay with <code>, t &gt;= 1</code>.</p>
+      <button id="apply">Plot equations <span aria-hidden="true">→</span></button>
+      <p id="notice" role="status"></p>
+    </section>
+  </div>
+  <section class="moments">
+    <h2>Jump to a moment</h2>
+    <div id="events"></div>
+    <p id="insight" aria-live="polite"></p>
+  </section>
+  <footer>Experimental · Assumes constant downward acceleration and stops each path at ground level. Check the equations against your problem before using the result.</footer>
+</main>
+</body>
+</html>

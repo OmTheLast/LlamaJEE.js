@@ -1,0 +1,72 @@
+* { box-sizing: border-box }
+:root { font: 16px/1.5 system-ui, sans-serif; color: #15223c; background: #f5f7fb; --edge: #dce2eb }
+body { margin: 0 }
+.wrap { width: min(1140px, 92%); margin: auto }
+header { background: white; border-bottom: 1px solid var(--edge) }
+header .wrap { display: flex; gap: 12px; align-items: center; height: 66px }
+header strong { letter-spacing: -.6px; font-size: 18px }
+header span { color: #5a697f; font-size: 14px; border-left: 1px solid var(--edge); padding-left: 12px }
+header small { margin-left: auto; color: #38605c }
+header small::before { content: ''; background: #148778; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 7px }
+h1 { font-size: clamp(32px,4vw,44px); letter-spacing: -.045em; line-height: 1.1; margin: 38px 0 9px }
+.intro, .hint, footer { color: #50607a }
+.intro { margin: 0 0 26px }
+.layout { display: grid; grid-template-columns: minmax(0,1fr) 345px; gap: 22px }
+.player, .editor { border-radius: 19px; min-width: 0 }
+.player { background: #14223b; color: #f4f8ff; display: flex; flex-direction: column; justify-content: space-between; padding: 22px 22px 18px; box-shadow: 0 6px 22px #15223c12 }
+.legend { display: flex; flex-wrap: wrap; gap: 26px; font-size: 14px; font-variant-numeric: tabular-nums; min-height: 26px }
+.legend b { font-weight: 600; margin-right: 8px }
+.a { color: #61e1d3 }
+.b { color: #ffb570 }
+#plot { height: clamp(260px,27vw,334px); width: 100%; overflow: visible; display: block }
+#plot text { font: 12px system-ui; paint-order: stroke; stroke: #14223b; stroke-width: 3; fill: #c0cde1 }
+#plot path { fill: none; stroke-linecap: round }
+.controls { border-top: 1px solid #344159; display: flex; align-items: center; gap: 12px; padding-top: 16px }
+button, select { border: 0; border-radius: 9px; min-height: 40px; color: inherit; background: white; font: 600 14px system-ui; cursor: pointer }
+button:hover, select:hover { filter: brightness(.94) }
+:focus-visible { outline: 3px solid #638eff; outline-offset: 3px }
+#play { color: #14223b; min-width: 72px }
+#time { min-width: 35px; flex: 1; accent-color: #81ded6; cursor: pointer }
+#reset, #rate { background: #263854; padding: 0 9px }
+#reset { font-size: 21px; width: 40px }
+#clock { font: 14px ui-monospace, monospace; white-space: nowrap }
+.editor { background: white; border: 1px solid var(--edge); padding: 24px }
+label { display: block; font-size: 14px; font-weight: 650; margin-bottom: 8px }
+#preset, textarea { width: 100%; border: 1px solid #cdd5e0; border-radius: 9px; padding: 10px; color: inherit; font-weight: 450 }
+#preset { margin-bottom: 22px }
+textarea { font: 13px/1.7 ui-monospace, monospace; background: #f6f8fc; resize: vertical; display: block }
+.hint, #notice { margin: 11px 0 18px; font-size: 13px }
+#notice { margin-bottom: 0 }
+#notice:empty { display: none }
+#notice.error { color: #a1361b }
+#apply { display: flex; justify-content: space-between; align-items: center; background: #2454c7; color: white; padding: 12px 15px; width: 100% }
+h2 { font-size: 21px; letter-spacing: -.5px; margin: 29px 0 12px }
+#events { display: flex; gap: 9px; flex-wrap: wrap }
+#events button { padding: 10px 15px; border: 1px solid #d2dce8 }
+#events span { margin-left: 10px; color: #4e6181; font-weight: 450 }
+#events button[aria-pressed=true] { border-color: #3864cb; background: #e9efff; color: #1c46aa }
+#insight { margin: 16px 0 0; font-size: 16px }
+footer { font-size: 13px; border-top: 1px solid var(--edge); margin: 32px 0 24px; padding-top: 18px }
+@media(max-width:920px) {
+  .layout { grid-template-columns: 1fr }
+  .editor { grid-row: 2 }
+  #plot { height: 290px }
+}
+@media(max-width:560px) {
+  .wrap { width: 94% }
+  header .wrap { gap: 8px; height: 57px }
+  header span { display: none }
+  h1 { margin-top: 25px }
+  .intro { font-size: 14px; margin-bottom: 16px }
+  .player { padding: 14px 10px }
+  .legend { gap: 12px; font-size: 12px }
+  .legend b { display: block }
+  #plot { height: 238px }
+  .controls { gap: 5px }
+  #play { min-width: 53px }
+  #reset, #rate { padding: 0 4px }
+  #reset { width: 31px }
+  #clock { font-size: 12px }
+  .editor { padding: 17px }
+  #events button { padding: 9px; font-size: 13px }
+}
