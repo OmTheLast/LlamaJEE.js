@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solution graphs · LlamaJEE.js</title>
+  <link rel="stylesheet" href="./graph.css">
+</head>
+<body>
+  <main>
+    <header><a href="./">llamajee.js</a> <span>Physics lab · 4B</span></header>
+    <h1>Follow the calculation</h1>
+    <p>Enter a numerical physics question. The model chooses the equations and the browser calculates their values. Select a step to see what it depends on.</p>
+    <form id="ask" class="sheet">
+      <label for="question">Question</label>
+      <textarea id="question" placeholder="Type a question with one numerical answer…" required rows="4" maxlength="9000"></textarea>
+      <div class="actions">
+        <button id="generate">Load 4B and solve</button>
+        <button type="button" class="secondary" id="stop" hidden>Stop</button>
+        <span id="status" role="status">About 3.1 GB on first load · WebGPU required</span>
+      </div>
+    </form>
+    <section id="result" aria-label="Solution graph"></section>
+    <details id="work">
+      <summary>Inspect or paste a calculation</summary>
+      <p>Write one assignment per line. Use earlier variables, numbers, pi, + - * / ^, sqrt, abs, sinDeg and cosDeg. End with an expression named <code>answer</code>.</p>
+      <textarea id="code" rows="7" aria-label="Calculation" spellcheck="false"></textarea>
+      <button class="secondary" id="run">Calculate locally</button>
+    </details>
+  </main>
+  <script type="module" src="./graph-lab.js"></script>
+</body>
+</html>

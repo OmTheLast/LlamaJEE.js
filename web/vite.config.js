@@ -1,3 +1,15 @@
 import { defineConfig } from 'vite';
+import { fileURLToPath } from 'node:url';
 
-export default defineConfig({ base: './', worker: { format: 'es' } });
+export default defineConfig({
+  base: './',
+  worker: { format: 'es' },
+  build: {
+    rollupOptions: {
+      input: {
+        main: fileURLToPath(new URL('./index.html', import.meta.url)),
+        graph: fileURLToPath(new URL('./graph.html', import.meta.url)),
+      },
+    },
+  },
+});
