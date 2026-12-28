@@ -35,7 +35,7 @@ function solve(event) {
   working(true);
   if (worker) return submit();
   status('Loading the 4B model…');
-  worker = new Worker(new URL('./model.worker.js',import.meta.url),{type:'module'});
+  worker = new Worker(new URL('./graph.worker.js',import.meta.url),{type:'module'});
   worker.onerror = () => release('The model worker stopped. Try again in a WebGPU browser.');
   worker.onmessage = ({data}) => {
     if (data.type === 'ready') submit();
