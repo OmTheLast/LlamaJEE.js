@@ -20,6 +20,8 @@ The [training inventory](research/ERRORS_AND_TRAINING_COVERAGE_2026_11_24.md) co
 
 ## Browser experiments
 
+[Live motion from a question · 28 December](research/LIVE_MOTION_2026_12_28.md) · The 4B model supplied two usable flights while answering three physics questions. Only one final answer was correct. Try Motion lab on this branch.
+
 [Equation-driven motion · 28 December](research/EQUATION_MOTION_2026_12_28.md) · The offline player animates one or two quadratic height functions. None of 48 earlier mixed-subject drafts used the supported format. The solver stayed unchanged.
 
 ## Follow the experiments
