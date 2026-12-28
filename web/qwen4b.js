@@ -137,7 +137,7 @@ export class Qwen4B {
     const states = cfg.layer_types.map((kind) => kind === 'linear_attention'
       ? [zero([1, 8192, 4]), zero([1, 32, 128, 128])] : [zero([1, 4, 0, 256]), zero([1, 4, 0, 256])]);
     const generatedIds = [], start = performance.now(), timeLimit = onProgress ? (deadlineMs ?? Infinity) : Math.min(120000, deadlineMs ?? 120000);
-    maxTokens = Math.min(1280, Math.max(1, maxTokens));
+    maxTokens = Math.min(1536, Math.max(1, maxTokens));
     let hidden = null, finishReason = 'length', text = '', processedInputTokens = 0, firstTokenScore = null;
     const scores = constrainGraph ? new Float32Array(16 * this.manifest.head_rows_per_shard) : null;
     const substitutions = [];
