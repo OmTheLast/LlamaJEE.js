@@ -337,3 +337,9 @@ body.settings-open .settings { transform: none; visibility: visible; transition:
 #motion-mode { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
 .motion-result { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
 .motion-result flight-card { display: block; color: var(--text); }
+
+@media (min-width: 901px) and (max-height: 780px) {
+  .empty-state { padding-block: 12px; }
+  .hero-mark { display: none; }
+  .examples { margin-top: 16px; }
+}

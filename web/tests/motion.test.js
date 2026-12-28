@@ -43,7 +43,7 @@ test('unsupported forces and unrelated equations cannot start playback', () => {
     'A sphere falls at terminal velocity.', 'A falling spring.', 'Find the roots.']) {
     assert.equal(get(eq, question),null);
   }
-  assert.ok(get(eq,'A particle falls. Neglect air resistance.'));
+  assert.ok(get(eq,'A particle falls from 12 m. Neglect air resistance.'));
 });
 
 test('two separate launches produce times and a crossing from the equations', () => {
@@ -64,4 +64,17 @@ test('equation first keeps exam, subject and the exact question', () => {
   assert.ok(prompt.endsWith('\nQuestion:\n'+input));
   assert.ok(prompt.indexOf('y(t)') < prompt.indexOf('PLAN:'));
   assert.throws(()=>equationFirst(''));
+});
+
+test('a starting height needs a matching length, never a speed or an answer choice', () => {
+  const launch = 'A ball is thrown vertically upwards with a speed of 12 m/s. Take g = 10 m/s².';
+  for (const h of [8,12,500]) assert.equal(get('y(t)='+h+'+12t-5t²',launch+'\n(1) 8 m (2) 500 m'),null);
+  assert.ok(get('y(t)=12t-5t²',launch));
+  assert.ok(get('y(t)=8+12t-5t²',launch+' The platform is 8 m above ground.'));
+  assert.equal(get('y(t)=12t-5t²',launch+' The platform is 8 m above ground.'),null);
+});
+test('motion prompt uses the launch level when the question only supplies a speed', () => {
+  const prompt = question => equationFirst(buildSolverPrompt({question,subjectHint:'physics',exam:'main',answerType:'infer'}));
+  assert.ok(prompt('Thrown vertically up at 13 m/s.').includes('y(t) = V*t - K*t^2'));
+  assert.ok(prompt('Dropped from 18 metres.').includes('y(t) = H + V*t - K*t^2'));
 });

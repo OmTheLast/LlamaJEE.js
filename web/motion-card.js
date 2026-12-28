@@ -50,7 +50,7 @@ class FlightCard extends HTMLElement {
     const events = template.content.getElementById('events').cloneNode(false);
     const insight = template.content.getElementById('insight').cloneNode(false);
     const note = document.createElement('small');
-    note.textContent = 'Unverified model output. The curve shows height over time, not horizontal travel. Playback ends at zero height.';
+    note.textContent = 'Unverified model output. The curve shows vertical motion only. Without a stated height, zero is the launch level.';
     root.replaceChildren(style, label, equation, links, player, events, insight, note);
     this.player = window.mountMotionPlayer(root);
     this.player.setScene(this.graph.scene);

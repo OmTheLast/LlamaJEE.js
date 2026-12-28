@@ -4,7 +4,7 @@
 const Motion = (() => {
   const fail = message => { throw new Error(message); };
   function polynomial(input) {
-    const tokens = input.match(/\d+(?:\.\d+)?|[^\s]/g) || [];
+    const tokens = input.match(/sin|cos|\d+(?:\.\d+)?|[^\s]/g) || [];
     if (tokens.length > 80) fail('Use a shorter equation.');
     let index = 0;
     const take = token => tokens[index] === token && (++index > 0);
@@ -16,16 +16,25 @@ const Motion = (() => {
         if (token === '(') {
           term = sum();
           if (!take(')')) fail('Close each parenthesis.');
+        } else if (token === 'sin' || token === 'cos') {
+          // Only accept a literal angle with an explicit degree sign.
+          if (!take('(')) fail('Use parentheses for the angle.');
+          const angle = tokens[index++];
+          if (!/^\d/.test(angle) || Number(angle) > 360 || !take('°') || !take(')')) {
+            fail('Use a constant angle in degrees, such as sin(30°).');
+          }
+          const radians = Number(angle) * Math.PI / 180;
+          term = [token === 'sin' ? Math.sin(radians) : Math.cos(radians), 0, 0];
         } else if (token === 't') term = [0, 1, 0];
         else if (/^\d/.test(token)) term = [Number(token), 0, 0];
-        else fail('Use numbers, t, +, −, multiplication and squares only.');
+        else fail('Use numbers, t, signs, products, squares or sine and cosine of a degree angle.');
         if (term.some(x => Math.abs(x)>1e6)) fail('Coefficient out of range.');
         if (take('^')) {
           if (!take('2')) fail('Only squared terms are supported.');
           term = multiply(term, term);
         }
         result = multiply(result, term);
-      } while (take('*') || ['t', '('].includes(tokens[index]));
+      } while (take('*') || ['t', '(', 'sin', 'cos'].includes(tokens[index]));
       return result;
     }
     function multiply([a,b,c], [d,e,f]) {

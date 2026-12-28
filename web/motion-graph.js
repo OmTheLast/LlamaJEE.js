@@ -23,6 +23,14 @@ export function motionGraph(question, text, engine, streaming = false) {
     }));
     const g = question.match(/\bg\s*=\s*(\d+(?:\.\d+)?)\s*m\s*(?:\/\s*s|s\b)/i);
     if (g && bodies.some(b => Math.abs(Number(g[1]) + b.acceleration) > 0.02)) return null;
+    // A speed or option containing a number cannot establish a starting height.
+    const stem = question.split(/(?:^|\s)\([1Aa]\)\s/)[0];
+    const lengths = Array.from(stem.matchAll(/\b(\d+(?:\.\d+)?)\s*(?:metres?|meters?|m)\b(?!\s*(?:\/|s\b|per\b|²))/gi),
+      match => Number(match[1]));
+    if (bodies.some(body => Math.abs(body.initialHeight) > 1e-6 &&
+        !lengths.some(m => Math.abs(m-body.initialHeight) < 1e-6))) return null;
+    const explicit = stem.match(/\b(\d+(?:\.\d+)?)\s*(?:metres?|meters?|m)\s+(?:above (?:the )?ground|high\b)/i);
+    if (bodies.length === 1 && explicit && Math.abs(bodies[0].initialHeight - Number(explicit[1])) > 1e-6) return null;
     return { source, scene, bodies };
   } catch {
     return null;

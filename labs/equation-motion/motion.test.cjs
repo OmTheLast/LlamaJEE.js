@@ -53,3 +53,13 @@ test('preserve explicit time bounds and reject a missing launch delay', () => {
   assert.throws(()=>scene('y(t) = 20(t-1)-5(t-1)²'));
   assert.throws(()=>scene('y(t) = 10000000t-5t²'));
 });
+test('degree literals give numeric vertical components without executing expressions', () => {
+  for (const [f,angle] of [['sin',30], ['cos',60]]) {
+    const [p] = scene('y(t)=26*'+f+'('+angle+'°)*t-4.9*t^2').paths;
+    close(p.velocity(0),13);
+    close(p.top,169/19.6);
+  }
+  for (const x of ['sin(t)', 'cos(60)', 'sin(400°)', 'cos(0°+1)', 'sin(30°).x', 'sin(30°);run()']) {
+    assert.throws(() => scene('y(t)=20*'+x+'*t-4.9t²'));
+  }
+});

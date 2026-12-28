@@ -17,10 +17,13 @@ export function equationFirst(prompt) {
   const index = prompt.indexOf('\nQuestion:\n');
   if (index < 0) throw new Error('The question section is missing.');
   const context = prompt.slice(0, index).split('\n').slice(1, 4);
+  const question = prompt.slice(index + '\nQuestion:\n'.length);
+  const heightGiven = /\b\d+(?:\.\d+)?\s*(?:metres?|meters?|m)\b(?!\s*(?:\/|s\b|per\b|²))/i.test(question.split(/(?:^|\s)\([1Aa]\)\s/)[0]);
   return [
     'Solve briefly. FIRST LINE for an ideal projectile or free fall must be a numeric equation in plain text:',
-    'y(t) = H + V*t - K*t^2',
-    'Substitute numbers now. H = height above landing level (zero for level flight), V = initial vertical speed with sign, K = half of gravity. SI units. Resolve angles. If unspecified assume g = 9.8. No units or LaTeX on that line. If unsupported, symbolic or affected by drag, skip it.',
+    heightGiven ? 'y(t) = H + V*t - K*t^2' : 'y(t) = V*t - K*t^2',
+    heightGiven ? 'Use only a stated initial height H above landing level. Otherwise H is zero.' : 'Measure displacement from the launch level. The constant term must be zero.',
+    'Substitute numbers. V = initial vertical velocity, K = half of gravity. SI units. Resolve angles. If unspecified assume g = 9.8. No units or LaTeX on that line. If unsupported, symbolic or affected by drag, skip it.',
     'Then use four short lines, no restatement:',
     'PLAN: one idea',
     'WORK: calculation for the requested quantity',
