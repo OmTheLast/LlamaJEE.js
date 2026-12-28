@@ -8,3 +8,13 @@ export function graphPrompt(question) {
     question.trim(),
   ].join('\n');
 }
+
+// State the governing relationship in the same response before assigning values.
+export function lawPrompt(question) {
+  return graphPrompt(question).replace('Output ONLY plain assignments, one per line.',
+    'First write one line starting with LAW: giving the governing equation for this question. Then output ONLY plain assignments, one per line, implementing that equation.');
+}
+
+export function graphBody(mode, text) {
+  return mode === 'law' ? text.replace(/^\s*LAW:[ \t]*[^\r\n]+\r?\n/i, '') : text;
+}

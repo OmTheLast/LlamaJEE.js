@@ -1,6 +1,6 @@
 import { chromium } from 'playwright-core';
 import assert from 'node:assert/strict';
-import { graphPrompt } from '../graph-prompt.js';
+import { graphPrompt, lawPrompt } from '../graph-prompt.js';
 
 // Only UI behavior uses a simulated response. This does not test model accuracy.
 const browser = await chromium.launch({channel:'chrome',headless:true});
@@ -26,7 +26,7 @@ try {
   await page.fill('#question',example);
   await page.click('#generate');
   const req = await page.evaluate(()=>window.request);
-  assert.equal(req.maxNewTokens,256);
+  assert.equal(req.maxNewTokens,768);
   assert.equal(req.checkpoint,'4b-step30');
   assert.equal(req.prompt,graphPrompt(example));
   assert.equal(req.harness,'direct');
@@ -62,6 +62,19 @@ try {
   await page.click('#stop');
   assert.ok(await page.evaluate(()=>window.terminated));
   assert.equal(await page.locator('.graph-total').count(),0);
+  for (const mode of ['mask','law']) {
+    await page.selectOption('#mode',mode);
+    await page.click('#generate');
+    const q=await page.evaluate(()=>window.request);
+    assert.equal(q.graphMode,mode);
+    assert.equal(q.prompt,(mode==='law'?lawPrompt:graphPrompt)(example));
+    assert.equal(q.maxNewTokens,768);
+    assert.equal(await page.isDisabled('#mode'),true);
+    const text=mode==='law'?'LAW: d=v*t\n'+source:source;
+    await page.evaluate(text=>window.stub.onmessage({data:{type:'complete',text,stopReason:'stop'}}),text);
+    assert.match(await result(),/18$/);
+    assert.equal(await page.inputValue('#code'),text);
+  }
   assert.deepEqual(errors,[]);
   console.log('Graph UI passed. Prompt, streaming, edits, reset, trace, responsive layout, invalid input and stop.');
 } finally { await browser.close(); }

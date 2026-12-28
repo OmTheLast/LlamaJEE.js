@@ -90,7 +90,9 @@ self.onmessage = async ({ data }) => {
       let value;
       if (runtime === '4b') {
         let sent = '';
-        value = await small.generate({ ...request, onToken: (full) => { const delta = full.slice(sent.length); sent = full; request.onToken(delta); } });
+        value = await small.generate({ ...request,
+          constrainGraph: data.graphMode === 'mask' && data.harness === 'direct',
+          onToken: (full) => { const delta = full.slice(sent.length); sent = full; request.onToken(delta); } });
       } else if (runtime === '9b') {
         let sent = '';
         generationSink = (full) => { const delta = full.slice(sent.length); sent = full; request.onToken(delta); };

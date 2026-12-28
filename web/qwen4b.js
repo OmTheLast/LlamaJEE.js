@@ -1,3 +1,4 @@
+import { graphChoice } from './graph-decoding.js';
 import * as ort from 'onnxruntime-web/webgpu';
 import { PreTrainedTokenizer } from '@huggingface/transformers';
 import { rotaryAt, repeatingTail } from './original9b-math.js';
@@ -128,7 +129,7 @@ export class Qwen4B {
       `This browser release allows ${this.maxInputTokens.toLocaleString()} input tokens per stage; this request needs ${ids.length.toLocaleString()}. Nothing was truncated. Shorten the question or use the original approach without recovery.`, 'CONTEXT_LIMIT');
     return ids;
   }
-  async generate({ userText, assistantPrefix = '', maxTokens = 768, deadlineMs = 120000, signal, onProgress, onToken = () => {} }) {
+  async generate({ constrainGraph = false, userText, assistantPrefix = '', maxTokens = 768, deadlineMs = 120000, signal, onProgress, onToken = () => {} }) {
     await this.load();
     const inputIds = this.prepare(userText, assistantPrefix), ids = [...inputIds], plen = ids.length;
     onProgress?.({ phase: 'reading', processed: 0, total: plen });
@@ -138,6 +139,8 @@ export class Qwen4B {
     const generatedIds = [], start = performance.now(), timeLimit = onProgress ? (deadlineMs ?? Infinity) : Math.min(120000, deadlineMs ?? 120000);
     maxTokens = Math.min(1280, Math.max(1, maxTokens));
     let hidden = null, finishReason = 'length', text = '', processedInputTokens = 0, firstTokenScore = null;
+    const scores = constrainGraph ? new Float32Array(16 * this.manifest.head_rows_per_shard) : null;
+    const substitutions = [];
     this.callCount++;
     const stopRequested = () => signal?.aborted ? 'cancelled' : performance.now() - start >= timeLimit ? 'time_limit' : null;
     try {
@@ -163,13 +166,22 @@ export class Qwen4B {
           }
           if (pos >= plen - 1) {
             let best = -Infinity, id = 0;
+            scores?.fill(-Infinity);
             for (let i = 0; i < 16; i++) {
               if (stopRequested()) { finishReason = stopRequested(); break tokens; }
               const out = await this.heads[i].run({ hidden }), logits = await out.logits.getData();
+              scores?.set(logits, i * this.manifest.head_rows_per_shard);
               for (let j = 0; j < logits.length; j++) if (logits[j] > best) { best = logits[j]; id = i * this.manifest.head_rows_per_shard + j; }
               out.logits.dispose();
             }
             if (!Number.isFinite(best)) throw new Error('The device returned invalid model scores. Release and reload the model.');
+            if (scores) {
+              const chosen = graphChoice(scores, id, text, token => this.tokenizer.decode(
+                [...generatedIds,token], { skip_special_tokens: true }));
+              if (chosen !== id) substitutions.push({ position:generatedIds.length, original:id, chosen });
+              id = chosen;
+              best = scores[chosen];
+            }
             if (firstTokenScore === null) firstTokenScore = { id, logit: best };
             generatedIds.push(id); text = this.tokenizer.decode(generatedIds, { skip_special_tokens: true });
             onProgress?.({ phase: 'writing', processed: generatedIds.length, total: maxTokens });
@@ -181,7 +193,7 @@ export class Qwen4B {
           } else if (!onProgress && pos % 10 === 0) this.status(`Reading this stage: ${pos + 1} / ${plen} input tokens…`);
         } finally { hidden?.dispose(); hidden = null; cos.dispose(); sin.dispose(); }
       }
-      return { text, finishReason, stopReason: finishReason, tokens: generatedIds.length, generatedIds,
+      return { ...(scores ? { graphMask: { substitutions } } : {}), text, finishReason, stopReason: finishReason, tokens: generatedIds.length, generatedIds,
         inputTokens: plen, processedInputTokens, seconds: (performance.now() - start) / 1000,
         checkpoint: this.checkpoint, adapterBinding: adapters.binding, firstTokenScore, modelLoads: this.loadCount, callCount: this.callCount };
     } finally { hidden?.dispose(); for (const pair of states) pair.forEach((tensor) => tensor.dispose()); }

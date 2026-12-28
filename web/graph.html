@@ -14,6 +14,15 @@
     <form id="ask" class="sheet">
       <label for="question">Question</label>
       <textarea id="question" placeholder="Type a question with one numerical answer…" required rows="4" maxlength="9000"></textarea>
+      <div class="actions" style="margin-bottom:16px">
+        <label for="mode">Graph mode</label>
+        <select id="mode" aria-describedby="mode-help">
+          <option value="graph">Unrestricted</option>
+          <option value="mask">Constrained</option>
+          <option value="law">Equation first</option>
+        </select>
+        <small id="mode-help">The browser checks the calculation after generation.</small>
+      </div>
       <div class="actions">
         <button id="generate">Load 4B and solve</button>
         <button type="button" class="secondary" id="stop" hidden>Stop</button>
