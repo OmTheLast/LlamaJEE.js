@@ -113,3 +113,4 @@ const Motion = (() => {
   return {scene, extract};
 })();
 if (typeof module !== 'undefined') module.exports = Motion;
+if (typeof window !== 'undefined') window.LlamaMotion = Motion;

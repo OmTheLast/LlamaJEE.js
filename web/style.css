@@ -330,3 +330,10 @@ body.settings-open .settings { transform: none; visibility: visible; transition:
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Optional height plot for the 4B model. */
+#motion-switch { display: inline-flex; align-items: center; gap: 6px; margin-right: 4px; color: var(--muted); font-size: 13px; cursor: pointer; }
+#motion-switch:has(:checked) { color: var(--accent-text); }
+#motion-mode { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+.motion-result { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+.motion-result flight-card { display: block; color: var(--text); }

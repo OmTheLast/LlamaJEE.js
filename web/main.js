@@ -1,3 +1,5 @@
+import { displayMotion } from './motion-card.js';
+import { equationFirst } from './motion-prompt.js';
 import 'katex/dist/katex.min.css';
 import './style.css';
 import { formatSolution, formatInline } from './format.js';
@@ -115,6 +117,9 @@ function status(message) { $('model-status').textContent = message; }
 function defaultHint() {
   if (!navigator.gpu) return 'This needs WebGPU. Try current Chrome or Edge on a desktop or laptop.';
   if (!modelReady) return 'Load a model to start. It runs on your device; nothing is sent to a server.';
+  if (runtimeFor(selection()) === '4b' && $('motion-mode').checked) {
+    return 'Motion lab asks for a height equation first. Try a vertical throw or projectile with known values. Check the plotted equation.';
+  }
   return 'Each message is solved as a new question. Answers can be wrong, so check the working.';
 }
 function composerHint(message = '', isError = false) {
@@ -132,6 +137,8 @@ function updateModelBar() {
   $('composer-model').textContent = modelReady ? `${shortModelName()} · on this device` : '';
 }
 function refreshControls() {
+  $('motion-switch').hidden = runtimeFor(selection()) !== '4b';
+  $('motion-mode').disabled = solving || runtimeFor(selection()) !== '4b';
   $('load-button').disabled = !navigator.gpu || modelReady || modelLoading || solving;
   $('load-button').textContent = modelReady ? 'Model loaded' : modelLoading ? 'Loading model…' : 'Download and load';
   const hasInput = Boolean($('question').value.trim() || selectedFile);
@@ -246,7 +253,8 @@ function assistantMessage(m) {
   working.append(role(el('summary', '', 'Working'), 'working-label'), role(el('div', 'working-text formatted'), 'formatted'), raw);
   const foot = role(el('div', 'msg-foot'), 'foot');
 
-  body.append(meta, progress, finalCard, checks, working, foot);
+  const motion = role(el('div', 'motion-result'), 'motion');
+  body.append(meta, progress, finalCard, checks, motion, working, foot);
   row.append(avatar, body);
   paintAssistant(row, m);
   return row;
@@ -331,6 +339,7 @@ function paintAssistant(row, m) {
   const pending = m.state === 'pending';
   part(row, 'solve-progress').hidden = !pending;
   if (pending && !part(row, 'solve-phase').textContent) part(row, 'solve-phase').textContent = 'Starting…';
+  displayMotion(part(row, 'motion'), m, m === liveMsg);
   renderFoot(row, m);
 }
 function bindCurrent() {
@@ -547,8 +556,16 @@ function createWorker() {
       if (row) {
         const stick = nearBottom();
         if (liveMsg) scheduleWorking(row, liveMsg);
+        if (liveMsg?.motion && streamed.includes('\n')) {
+          const boundary = streamed.lastIndexOf('\n');
+          const box = part(row, 'motion');
+          if (box.dataset.boundary !== String(boundary)) {
+            box.dataset.boundary = String(boundary);
+            displayMotion(box, liveMsg, true);
+          }
+        }
         setWorking(row, Boolean(streamed.trim()), 'Working');
-        if (stick) scrollToBottom(true);
+        if (stick && !row.querySelector('flight-card')) scrollToBottom(true);
       }
     }
     if (data.type === 'complete') {
@@ -653,6 +670,7 @@ $('model-more')?.addEventListener('click', openSettings);
 for (const id of ['subject', 'exam', 'answer-type']) {
   $(id).addEventListener('change', () => { sampleHintsActive = false; sampleText = ''; renderHintChips(); });
 }
+$('motion-mode').addEventListener('change', () => composerHint());
 $('harness-choice').addEventListener('change', () => {
   const messages = {
     direct: 'One bounded response. Answers still need checking.',
@@ -728,9 +746,11 @@ async function send() {
   if (!question && !selectedFile) return;
   if (runtimeFor(selection()) === '4b' && selectedFile) return composerError('The 4B model accepts text only. Remove the image and paste the question, or choose a 9B / 0.8B model in Settings.');
   if (question.length > MAX_QUESTION_CHARS) return composerError(`Keep the question under ${MAX_QUESTION_CHARS} characters.`);
+  const motion = runtimeFor(selection()) === '4b' && $('motion-mode').checked;
   let prompt;
   try {
     prompt = buildSolverPrompt({ question, hasImage: Boolean(selectedFile), subjectHint: $('subject').value, exam: $('exam').value, answerType: $('answer-type').value });
+    if (motion) prompt = equationFirst(prompt);
   } catch (error) { return composerError(error.message); }
   currentAnswerType = $('answer-type').value;
   currentQuestion = question;
@@ -748,7 +768,7 @@ async function send() {
   chat.updatedAt = Date.now();
   chats.sort((a, b) => b.updatedAt - a.updatedAt);
   chat.messages.push({ role: 'user', text: question, imageName: file?.name, imageUrl: fileUrl });
-  liveMsg = { role: 'assistant', model: modelName(), harness: $('harness-choice').selectedOptions[0].textContent, raw: '', state: 'pending' };
+  liveMsg = { role: 'assistant', motion, motionQuestion: motion ? question : undefined, model: modelName(), harness: $('harness-choice').selectedOptions[0].textContent, raw: '', state: 'pending' };
   chat.messages.push(liveMsg);
   liveChatId = chat.id;
   saveChats();
