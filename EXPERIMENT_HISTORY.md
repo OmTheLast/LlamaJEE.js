@@ -18,6 +18,10 @@ The [12 December review of all 43 step-30 misses](research/FIRST_ERRORS_2026_12_
 
 The [training inventory](research/ERRORS_AND_TRAINING_COVERAGE_2026_11_24.md) contained 120 problem families. Step 30 had seen 30. Seven of the 14 browser misses came from chapters covered in those 30 families. That overlap alone cannot explain the errors.
 
+## Browser experiments
+
+[Equation-driven motion · 28 December](research/EQUATION_MOTION_2026_12_28.md) · The offline player animates one or two quadratic height functions. None of 48 earlier mixed-subject drafts used the supported format. The solver stayed unchanged.
+
 ## Follow the experiments
 
 <details>
