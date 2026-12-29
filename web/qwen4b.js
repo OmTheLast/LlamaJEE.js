@@ -4,6 +4,9 @@ import { PreTrainedTokenizer } from '@huggingface/transformers';
 import { rotaryAt, repeatingTail } from './original9b-math.js';
 import { QWEN4B_REVISION, STEP30_SHA256 } from './qwen4b-config.js';
 
+import { InferenceProfile } from './inference-profile.js';
+
+const PROFILE = import.meta.env.VITE_PROFILE_4B === '1';
 const zero = (dims) => new ort.Tensor('float32', new Float32Array(dims.reduce((a, b) => a * b, 1)), dims);
 const pad = (n) => String(n).padStart(2, '0');
 const errorWithCode = (message, code) => Object.assign(new Error(message), { code });
@@ -130,13 +133,16 @@ export class Qwen4B {
     return ids;
   }
   async generate({ constrainGraph = false, userText, assistantPrefix = '', maxTokens = 768, deadlineMs = 120000, signal, onProgress, onToken = () => {} }) {
+    const entered = PROFILE ? performance.now() : 0;
     await this.load();
     const inputIds = this.prepare(userText, assistantPrefix), ids = [...inputIds], plen = ids.length;
     onProgress?.({ phase: 'reading', processed: 0, total: plen });
     const adapters = await this.adapter(this.checkpoint, signal), cfg = this.manifest.config;
     const states = cfg.layer_types.map((kind) => kind === 'linear_attention'
       ? [zero([1, 8192, 4]), zero([1, 32, 128, 128])] : [zero([1, 4, 0, 256]), zero([1, 4, 0, 256])]);
+    const profile = PROFILE ? new InferenceProfile(cfg.layer_types, entered) : null;
     const generatedIds = [], start = performance.now(), timeLimit = onProgress ? (deadlineMs ?? Infinity) : Math.min(120000, deadlineMs ?? 120000);
+    if (PROFILE) profile.initMs = start - entered;
     maxTokens = Math.min(1536, Math.max(1, maxTokens));
     let hidden = null, finishReason = 'length', text = '', processedInputTokens = 0, firstTokenScore = null;
     const scores = constrainGraph ? new Float32Array(16 * this.manifest.head_rows_per_shard) : null;
@@ -146,15 +152,20 @@ export class Qwen4B {
     try {
       tokens: for (let pos = 0; pos < ids.length; pos++) {
         if (stopRequested()) { finishReason = stopRequested(); break; }
+        if (PROFILE) profile.begin(pos, pos < plen);
+        let mark = PROFILE ? performance.now() : 0;
         const vector = await this.embedding(ids[pos], signal), rotary = rotaryAt([pos, pos, pos]);
         const cos = new ort.Tensor('float32', rotary.cos, [1, 1, 64]), sin = new ort.Tensor('float32', rotary.sin, [1, 1, 64]);
         hidden = new ort.Tensor('float32', vector, [1, 1, 2560]);
+        if (PROFILE) profile.current.setupMs += performance.now() - mark;
         try {
           for (let i = 0; i < 32; i++) {
             if (stopRequested()) { finishReason = stopRequested(); break tokens; }
             const recurrent = cfg.layer_types[i] === 'linear_attention';
+            if (PROFILE) mark = performance.now();
             const out = await this.layers[i].run({ hidden, ...adapters[i], ...(recurrent
               ? { conv: states[i][0], state: states[i][1] } : { key: states[i][0], value: states[i][1], cos, sin }) });
+            if (PROFILE) profile.layer(i, performance.now() - mark, out);
             hidden.dispose(); states[i].forEach((tensor) => tensor.dispose());
             hidden = out.hidden_out;
             states[i] = recurrent ? [out.conv_out, out.state_out] : [out.key_out, out.value_out];
@@ -165,13 +176,26 @@ export class Qwen4B {
             if (pos === plen - 1) onProgress?.({ phase: 'writing', processed: 0, total: maxTokens });
           }
           if (pos >= plen - 1) {
+            if (PROFILE && pos === plen - 1) profile.input.elapsedMs = performance.now() - start;
             let best = -Infinity, id = 0;
             scores?.fill(-Infinity);
             for (let i = 0; i < 16; i++) {
               if (stopRequested()) { finishReason = stopRequested(); break tokens; }
-              const out = await this.heads[i].run({ hidden }), logits = await out.logits.getData();
+              if (PROFILE) mark = performance.now();
+              const out = await this.heads[i].run({ hidden });
+              if (PROFILE) {
+                profile.output.headsMs[i] += performance.now() - mark;
+                if (pos === plen - 1 && i === 0) profile.observe('head', out);
+                mark = performance.now();
+              }
+              const logits = await out.logits.getData();
+              if (PROFILE) {
+                profile.output.readMs += performance.now() - mark;
+                mark = performance.now();
+              }
               scores?.set(logits, i * this.manifest.head_rows_per_shard);
               for (let j = 0; j < logits.length; j++) if (logits[j] > best) { best = logits[j]; id = i * this.manifest.head_rows_per_shard + j; }
+              if (PROFILE) profile.output.searchMs += performance.now() - mark;
               out.logits.dispose();
             }
             if (!Number.isFinite(best)) throw new Error('The device returned invalid model scores. Release and reload the model.');
@@ -183,9 +207,20 @@ export class Qwen4B {
               best = scores[chosen];
             }
             if (firstTokenScore === null) firstTokenScore = { id, logit: best };
+            if (PROFILE) mark = performance.now();
             generatedIds.push(id); text = this.tokenizer.decode(generatedIds, { skip_special_tokens: true });
+            if (PROFILE) {
+              profile.output.decodeMs += performance.now() - mark;
+              mark = performance.now();
+            }
             onProgress?.({ phase: 'writing', processed: generatedIds.length, total: maxTokens });
             await onToken(text);
+            if (PROFILE) {
+              const now = performance.now();
+              profile.output.streamMs += now - mark;
+              profile.firstTokenMs ??= now - entered;
+              if (text.trim()) profile.firstTextMs ??= now - entered;
+            }
             if ([248044, 248046].includes(id)) { finishReason = 'stop'; break; }
             if (repeatingTail(generatedIds)) { finishReason = 'repetition'; break; }
             if (generatedIds.length >= maxTokens) break;
@@ -193,7 +228,16 @@ export class Qwen4B {
           } else if (!onProgress && pos % 10 === 0) this.status(`Reading this stage: ${pos + 1} / ${plen} input tokens…`);
         } finally { hidden?.dispose(); hidden = null; cos.dispose(); sin.dispose(); }
       }
-      return { ...(scores ? { graphMask: { substitutions } } : {}), text, finishReason, stopReason: finishReason, tokens: generatedIds.length, generatedIds,
+      if (PROFILE) {
+        const elapsed = performance.now() - start;
+        if (!generatedIds.length) profile.input.elapsedMs = elapsed;
+        profile.output.elapsedMs = elapsed - profile.input.elapsedMs;
+        delete profile.current;
+        delete profile.window;
+        delete profile.sample;
+        delete profile.entered;
+      }
+      return { ...(PROFILE ? { profile } : {}), ...(scores ? { graphMask: { substitutions } } : {}), text, finishReason, stopReason: finishReason, tokens: generatedIds.length, generatedIds,
         inputTokens: plen, processedInputTokens, seconds: (performance.now() - start) / 1000,
         checkpoint: this.checkpoint, adapterBinding: adapters.binding, firstTokenScore, modelLoads: this.loadCount, callCount: this.callCount };
     } finally { hidden?.dispose(); for (const pair of states) pair.forEach((tensor) => tensor.dispose()); }
