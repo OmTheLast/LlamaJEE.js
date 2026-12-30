@@ -69,7 +69,10 @@ export class Qwen4B {
     try {
       for (let i = 0; i < 32; i++) {
         this.status(`Loading 4B decoder block ${i + 1} / 32…`);
-        this.layers.push(await ort.InferenceSession.create(await this.bytes(`layer-${pad(i)}.onnx`), { executionProviders: ['webgpu'] }));
+        this.layers.push(await ort.InferenceSession.create(await this.bytes(`layer-${pad(i)}.onnx`),
+          import.meta.env.VITE_GPU_STATE_4B === '1' && this.manifest.config.layer_types[i] === 'linear_attention'
+            ? { executionProviders: ['webgpu'], preferredOutputLocation: { conv_out: 'gpu-buffer', state_out: 'gpu-buffer' } }
+            : { executionProviders: ['webgpu'] }));
       }
       for (let i = 0; i < 16; i++) {
         this.status(`Loading 4B output shard ${i + 1} / 16…`);
