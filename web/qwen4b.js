@@ -6,6 +6,9 @@ import { QWEN4B_REVISION, STEP30_SHA256 } from './qwen4b-config.js';
 
 import { InferenceProfile } from './inference-profile.js';
 
+import { InstructionCache, instructionHead } from './instruction-cache.js';
+
+const REUSE = import.meta.env.VITE_REUSE_4B === '1';
 const PROFILE = import.meta.env.VITE_PROFILE_4B === '1';
 const zero = (dims) => new ort.Tensor('float32', new Float32Array(dims.reduce((a, b) => a * b, 1)), dims);
 const pad = (n) => String(n).padStart(2, '0');
@@ -19,6 +22,7 @@ export class Qwen4B {
     this.layers = []; this.heads = []; this.embeddings = new Map(); this.factors = new Map();
     this.loadCount = 0; this.callCount = 0; this.checkpoint = 'step30';
     this.maxInputTokens = 1536;
+    if (REUSE) this.instructions = new InstructionCache();
   }
   status(message) { this.notify({ type: 'status', message }); }
   async bytes(name, signal) {
@@ -143,21 +147,30 @@ export class Qwen4B {
     const inputIds = this.prepare(userText, assistantPrefix), ids = [...inputIds], plen = ids.length;
     onProgress?.({ phase: 'reading', processed: 0, total: plen });
     const adapters = await this.adapter(this.checkpoint, signal), cfg = this.manifest.config;
-    const states = cfg.layer_types.map((kind) => kind === 'linear_attention'
+    const head = REUSE ? instructionHead(userText) : '';
+    // Count just the instruction text. Leave room for the chat wrapper,
+    // boundary tokenization and at least one fresh input position.
+    const keep = head ? Math.min(256, plen - 1,
+      this.tokenizer(head, { add_special_tokens: false }).input_ids.size) : 0;
+    let saved = keep ? this.instructions.lookup(this.checkpoint, inputIds, keep) : null;
+    const reused = saved ? saved.ids.length : 0;
+    if (reused) onProgress?.({ phase: 'reading', processed: reused, total: plen });
+    const states = saved ? saved.states.slice() : cfg.layer_types.map((kind) => kind === 'linear_attention'
       ? [zero([1, 8192, 4]), zero([1, 32, 128, 128])] : [zero([1, 4, 0, 256]), zero([1, 4, 0, 256])]);
     const profile = PROFILE ? new InferenceProfile(cfg.layer_types, entered) : null;
     const generatedIds = [], start = performance.now(), timeLimit = onProgress ? (deadlineMs ?? Infinity) : Math.min(120000, deadlineMs ?? 120000);
+    if (REUSE && PROFILE) profile.reused = reused;
     if (PROFILE) profile.initMs = start - entered;
     maxTokens = Math.min(1536, Math.max(1, maxTokens));
-    let hidden = null, finishReason = 'length', text = '', processedInputTokens = 0, firstTokenScore = null;
+    let hidden = null, finishReason = 'length', text = '', processedInputTokens = reused, firstTokenScore = null;
     const scores = constrainGraph ? new Float32Array(16 * this.manifest.head_rows_per_shard) : null;
     const substitutions = [];
     this.callCount++;
     const stopRequested = () => signal?.aborted ? 'cancelled' : performance.now() - start >= timeLimit ? 'time_limit' : null;
     try {
-      tokens: for (let pos = 0; pos < ids.length; pos++) {
+      tokens: for (let pos = reused; pos < ids.length; pos++) {
         if (stopRequested()) { finishReason = stopRequested(); break; }
-        if (PROFILE) profile.begin(pos, pos < plen);
+        if (PROFILE) profile.begin(REUSE ? pos - reused : pos, pos < plen);
         let mark = PROFILE ? performance.now() : 0;
         const vector = await this.embedding(ids[pos], signal), rotary = rotaryAt([pos, pos, pos]);
         const cos = new ort.Tensor('float32', rotary.cos, [1, 1, 64]), sin = new ort.Tensor('float32', rotary.sin, [1, 1, 64]);
@@ -171,9 +184,13 @@ export class Qwen4B {
             const out = await this.layers[i].run({ hidden, ...adapters[i], ...(recurrent
               ? { conv: states[i][0], state: states[i][1] } : { key: states[i][0], value: states[i][1], cos, sin }) });
             if (PROFILE) profile.layer(i, performance.now() - mark, out);
-            hidden.dispose(); states[i].forEach((tensor) => tensor.dispose());
+            hidden.dispose();
+            if (!REUSE || states[i] !== saved?.states[i]) states[i].forEach((tensor) => tensor.dispose());
             hidden = out.hidden_out;
             states[i] = recurrent ? [out.conv_out, out.state_out] : [out.key_out, out.value_out];
+          }
+          if (REUSE && !saved && pos + 1 === keep) {
+            saved = this.instructions.save(this.checkpoint, inputIds.slice(0, keep), states);
           }
           if (pos < plen) {
             processedInputTokens++;
@@ -245,9 +262,15 @@ export class Qwen4B {
       return { ...(PROFILE ? { profile } : {}), ...(scores ? { graphMask: { substitutions } } : {}), text, finishReason, stopReason: finishReason, tokens: generatedIds.length, generatedIds,
         inputTokens: plen, processedInputTokens, seconds: (performance.now() - start) / 1000,
         checkpoint: this.checkpoint, adapterBinding: adapters.binding, firstTokenScore, modelLoads: this.loadCount, callCount: this.callCount };
-    } finally { hidden?.dispose(); for (const pair of states) pair.forEach((tensor) => tensor.dispose()); }
+    } finally {
+      hidden?.dispose();
+      for (const pair of states) {
+        if (!REUSE || !saved?.states.includes(pair)) pair.forEach((tensor) => tensor.dispose());
+      }
+    }
   }
   async dispose() {
+    if (REUSE) this.instructions.clear();
     for (const session of [...this.layers, ...this.heads]) await session.release();
     this.layers = []; this.heads = [];
     for (const groups of this.factors.values()) for (const group of groups) Object.values(group).forEach((tensor) => tensor.dispose());
