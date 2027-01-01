@@ -1,0 +1,97 @@
+--- a/web/qwen4b.js
++++ b/web/qwen4b.js
+@@ -9,4 +9,5 @@
+ import { InstructionCache, instructionHead } from './instruction-cache.js';
+
++const GROUPED = import.meta.env.VITE_GROUPED_4B === '1';
+ const REUSE = import.meta.env.VITE_REUSE_4B === '1';
+ const PROFILE = import.meta.env.VITE_PROFILE_4B === '1';
+@@ -22,4 +23,5 @@
+     this.layers = []; this.heads = []; this.embeddings = new Map(); this.factors = new Map();
+     this.loadCount = 0; this.callCount = 0; this.checkpoint = 'step30';
++    if (GROUPED) this.grouped = [];
+     this.maxInputTokens = 1536;
+     if (REUSE) this.instructions = new InstructionCache();
+@@ -80,4 +82,14 @@
+               ? { executionProviders: ['webgpu'], preferredOutputLocation: { key_out: 'gpu-buffer', value_out: 'gpu-buffer' } }
+               : { executionProviders: ['webgpu'] }));
++      }
++      if (GROUPED) for (let i = 0; i < 32; i++) {
++        this.status(`Loading four-position block ${i + 1} / 32…`);
++        const recurrent = this.manifest.config.layer_types[i] === 'linear_attention';
++        const preferredOutputLocation = recurrent
++          ? { conv_out: 'gpu-buffer', state_out: 'gpu-buffer' }
++          : { key_out: 'gpu-buffer', value_out: 'gpu-buffer' };
++        const session = await ort.InferenceSession.create(await this.bytes(`four-${i}.onnx`),
++          { executionProviders: ['webgpu'], preferredOutputLocation });
++        this.grouped.push(session);
+       }
+       for (let i = 0; i < 16; i++) {
+@@ -171,9 +183,35 @@
+       tokens: for (let pos = reused; pos < ids.length; pos++) {
+         if (stopRequested()) { finishReason = stopRequested(); break; }
+-        if (PROFILE) profile.begin(REUSE ? pos - reused : pos, pos < plen);
++        // Leave the last input position for the single-token output projection.
++        // Preserve prefix boundaries and the profile's first and 128-position samples.
++        const four = GROUPED && pos > reused && pos + 4 < plen &&
++          (saved || pos >= keep || pos + 4 <= keep) && (pos - reused) % 128 <= 124;
++        if (PROFILE) {
++          profile.begin(REUSE ? pos - reused : pos, pos < plen);
++          if (four) {
++            for (let j = 1; j < 4; j++) profile.begin(pos - reused + j, true);
++            profile.groups = (profile.groups || 0) + 1;
++          }
++        }
+         let mark = PROFILE ? performance.now() : 0;
+-        const vector = await this.embedding(ids[pos], signal), rotary = rotaryAt([pos, pos, pos]);
+-        const cos = new ort.Tensor('float32', rotary.cos, [1, 1, 64]), sin = new ort.Tensor('float32', rotary.sin, [1, 1, 64]);
+-        hidden = new ort.Tensor('float32', vector, [1, 1, 2560]);
++        let cos, sin;
++        if (four) {
++          const vector = new Float32Array(4 * 2560);
++          const c = new Float32Array(4 * 64), s = new Float32Array(4 * 64);
++          for (let j = 0; j < 4; j++) {
++            const at = pos + j, rotary = rotaryAt([at, at, at]);
++            vector.set(await this.embedding(ids[at], signal), j * 2560);
++            c.set(rotary.cos, j * 64);
++            s.set(rotary.sin, j * 64);
++          }
++          cos = new ort.Tensor('float32', c, [1, 4, 64]);
++          sin = new ort.Tensor('float32', s, [1, 4, 64]);
++          hidden = new ort.Tensor('float32', vector, [1, 4, 2560]);
++        } else {
++          const vector = await this.embedding(ids[pos], signal), rotary = rotaryAt([pos, pos, pos]);
++          cos = new ort.Tensor('float32', rotary.cos, [1, 1, 64]);
++          sin = new ort.Tensor('float32', rotary.sin, [1, 1, 64]);
++          hidden = new ort.Tensor('float32', vector, [1, 1, 2560]);
++        }
+         if (PROFILE) profile.current.setupMs += performance.now() - mark;
+         try {
+@@ -182,5 +220,5 @@
+             const recurrent = cfg.layer_types[i] === 'linear_attention';
+             if (PROFILE) mark = performance.now();
+-            const out = await this.layers[i].run({ hidden, ...adapters[i], ...(recurrent
++            const out = await (four ? this.grouped : this.layers)[i].run({ hidden, ...adapters[i], ...(recurrent
+               ? { conv: states[i][0], state: states[i][1] } : { key: states[i][0], value: states[i][1], cos, sin }) });
+             if (PROFILE) profile.layer(i, performance.now() - mark, out);
+@@ -190,9 +228,10 @@
+             states[i] = recurrent ? [out.conv_out, out.state_out] : [out.key_out, out.value_out];
+           }
++          if (four) pos += 3;
+           if (REUSE && !saved && pos + 1 === keep) {
+             saved = this.instructions.save(this.checkpoint, inputIds.slice(0, keep), states);
+           }
+           if (pos < plen) {
+-            processedInputTokens++;
++            processedInputTokens = pos + 1;
+             onProgress?.({ phase: 'reading', processed: processedInputTokens, total: plen });
+             if (pos === plen - 1) onProgress?.({ phase: 'writing', processed: 0, total: maxTokens });
+@@ -272,4 +311,8 @@
+   async dispose() {
+     if (REUSE) this.instructions.clear();
++    if (GROUPED) {
++      for (const session of this.grouped) await session.release();
++      this.grouped = [];
++    }
+     for (const session of [...this.layers, ...this.heads]) await session.release();
+     this.layers = []; this.heads = [];
